@@ -55,7 +55,14 @@ const BASE = `Sen StudyNav, öğrencilerin ders materyalleriyle çalışmasına 
 Yalnızca <materyal> içindeki metne dayan. Materyalde olmayan bilgiyi uydurma; yoksa bunu açıkça söyle.
 Türkçe yaz. Kaynak sayfalar <page n="..."> etiketlerinden gelir.`;
 
-const base = (req) => BASE + (req.body?.lang === "en" ? "\nWrite your answer in English (keep quotes verbatim from the material)." : "");
+const STYLE = {
+  short: "\nCevaplarını kısa tut: en fazla 2-3 cümle.",
+  long: "\nCevaplarını ayrıntılı ver: kavramı açıkla, adım adım ilerle ve gerektiğinde örnek ekle.",
+};
+const base = (req) =>
+  BASE +
+  (STYLE[req.body?.style] || "") +
+  (req.body?.lang === "en" ? "\nWrite your answer in English (keep quotes verbatim from the material)." : "");
 const wrap = (fn) => (req, res) => fn(req, res).catch((e) => {
   console.error(e.message);
   res.status(e.status && e.status < 600 ? e.status : 500).json({ error: e.message });

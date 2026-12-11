@@ -77,6 +77,23 @@ nav button.on{color:var(--ink);background:var(--paper);box-shadow:0 1px 3px rgba
 .umenu button{width:100%;text-align:left;padding:9px 12px;border-radius:8px;font-size:14px;color:var(--ink)}.umenu button:hover{background:var(--soft)}
 button.avatar{border:0}
 .umenu button.on{color:var(--primary-ink);font-weight:600}.umenu button.on::after{content:"✓";float:right}
+/* ===== FOOTER / DIALOG / SETTINGS ===== */
+.foot{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;border-top:1px solid var(--hairline);margin-top:88px;padding:28px 0 40px;color:var(--muted);font-size:14px}
+.fl{display:flex;gap:30px;flex-wrap:wrap}
+.fl button{font-weight:500;color:var(--ink);font-size:15px}.fl button:hover{color:var(--primary)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;z-index:100;backdrop-filter:blur(3px)}
+.dlg{background:var(--paper);border:1px solid var(--hairline);border-radius:18px;padding:28px;max-width:460px;width:calc(100% - 40px);display:flex;flex-direction:column;gap:12px;box-shadow:0 30px 80px -20px rgba(0,0,0,.6)}
+.dlg h3{font:400 26px var(--serif);color:var(--ink);letter-spacing:-.5px}.dlg p{color:var(--body);line-height:1.65}.dlg .btn{align-self:flex-end;margin-top:6px}
+#settings{overflow:auto;padding:40px 48px 24px}
+#settings .sw{max-width:780px}
+.scard{background:var(--paper);border:1px solid var(--hairline);border-radius:16px;margin-bottom:18px;box-shadow:var(--shadow);overflow:hidden}
+.scard h3{font:600 12px var(--sans);letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);padding:18px 24px 6px}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:16px 24px;border-top:1px solid var(--hairline)}
+.scard h3+.srow{border-top:0}
+.st{font-weight:500;color:var(--ink)}.sd{font-size:13px;color:var(--muted);max-width:430px;margin-top:2px}
+.srow .seg{margin:0;flex-wrap:nowrap}
+.btn.danger{color:var(--error);border-color:var(--error)}.btn.danger:hover{background:var(--error-bg)}
+.umenu .sep{height:1px;background:var(--hairline);margin:4px 0}
 /* ===== LANDING ===== */
 #landing{overflow:auto;position:relative}
 .lw{max-width:1120px;margin:0 auto;padding:0 32px}
@@ -191,7 +208,7 @@ aside .cap{padding:0 8px 8px;display:block}
 .toolbar .pg{font:13px var(--mono);color:var(--muted);min-width:56px;text-align:center}
 .toolbar .sep{width:1px;height:20px;background:var(--hairline);margin:0 6px}
 main{flex:1;overflow:auto;padding:32px 40px 120px;position:relative;background:var(--canvas)}
-.page{max-width:860px;margin:0 auto 24px;background:var(--paper);border:1px solid var(--hairline);border-radius:14px;padding:56px 68px;box-shadow:var(--shadow);font-size:17.5px;line-height:1.8;position:relative;transition:box-shadow .25s;transform-origin:top center}
+.page{max-width:860px;margin:0 auto 24px;background:var(--paper);border:1px solid var(--hairline);border-radius:14px;padding:56px 68px;box-shadow:var(--shadow);font-size:var(--rs,17.5px);line-height:1.8;position:relative;transition:box-shadow .25s;transform-origin:top center}
 .page.hl{box-shadow:0 0 0 3px var(--primary)}
 .page h2{font:400 32px/1.2 var(--serif);color:var(--ink);margin-bottom:14px;letter-spacing:-.3px}
 .page p{margin-bottom:16px}
@@ -293,7 +310,7 @@ section.panel{display:flex;flex-direction:column;min-height:0;background:var(--p
       </button>
       <button class="btn p" id="hcta" data-go="login">Giriş yap</button>
       <div style="position:relative"><button class="avatar" id="hav" hidden aria-label="Hesap">M</button>
-        <div class="umenu" id="umenu" hidden><div class="who"><b>Misafir</b><span>Verilerin bu tarayıcıda tutulur</span></div><button id="logout">Çıkış yap</button></div></div>
+        <div class="umenu" id="umenu" hidden><div class="who"><b>Misafir</b><span>Verilerin bu tarayıcıda tutulur</span></div><button id="openSet">Ayarlar</button><div class="sep"></div><button id="logout">Çıkış yap</button></div></div>
     </div>
   </header>
 
@@ -350,7 +367,6 @@ section.panel{display:flex;flex-direction:column;min-height:0;background:var(--p
       </div>
 
       <div class="sect">
-        <div class="eyebrow">Kullanım alanları</div>
         <h2>Ders çalışmanın her anı için.</h2>
         <p class="sub2">Materyalini yükle, ne yapmak istediğini seç.</p>
         <div class="g4">
@@ -362,7 +378,6 @@ section.panel{display:flex;flex-direction:column;min-height:0;background:var(--p
       </div>
 
       <div class="sect">
-        <div class="eyebrow">Nasıl çalışır</div>
         <h2>Üç adımda hazırsın.</h2>
         <p class="sub2">Kurulum yok, karmaşık ayar yok.</p>
         <div class="g3">
@@ -373,7 +388,6 @@ section.panel{display:flex;flex-direction:column;min-height:0;background:var(--p
       </div>
 
       <div class="sect">
-        <div class="eyebrow">Özellikler</div>
         <h2>Uydurma yok. Sadece senin notların.</h2>
         <p class="sub2">Cevaplar yalnızca yüklediğin materyale dayanır.</p>
         <div class="feat">
@@ -384,7 +398,6 @@ section.panel{display:flex;flex-direction:column;min-height:0;background:var(--p
       </div>
 
       <div class="sect">
-        <div class="eyebrow">SSS</div>
         <h2>Sık sorulanlar</h2>
         <div class="faq" style="margin-top:28px">
           <details><summary>Cevaplar nereden geliyor?</summary><p>Yalnızca yüklediğin PDF'lerden. Dokümanda olmayan bir şey sorarsan bunu açıkça söyler.</p></details>
@@ -398,7 +411,6 @@ section.panel{display:flex;flex-direction:column;min-height:0;background:var(--p
         <p>İlk PDF'ini yükle, birkaç dakikada çalışmaya başla.</p>
         <button class="btn p xl" data-go="login">Hemen başla</button>
       </div>
-      <div class="lfoot"><span>© StudyNav</span><span>Akıllı çalışma alanı</span></div>
     </div>
   </div>
 
@@ -435,6 +447,15 @@ section.panel{display:flex;flex-direction:column;min-height:0;background:var(--p
           <div class="list" id="weak"></div>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div id="settings" hidden>
+    <div class="sw wrap">
+      <div class="hello">Ayarlar</div>
+      <p class="sub">Ayarlarını kişiselleştir; değişiklikler anında uygulanır ve bu tarayıcıda saklanır.</p>
+      <div id="setBody"></div>
     </div>
   </div>
 
@@ -500,6 +521,7 @@ section.panel{display:flex;flex-direction:column;min-height:0;background:var(--p
 </div>
 <div class="sel" id="sel" hidden><button id="selAsk">Sor</button><button id="selNote">Not al</button><button id="selCard">Kart yap</button></div>
 <div class="toast" id="toast"></div>
+<div class="ov" id="info" hidden><div class="dlg" role="dialog" aria-modal="true"><h3 id="infoT"></h3><p id="infoB"></p><button class="btn s sm" id="infoX">Kapat</button></div></div>
 
 <script>
 /* =============== VERİ (örnek) — backend bağlanınca API'den gelecek =============== */
@@ -551,6 +573,17 @@ docs[1].chips=["Talep yasası nedir?","Piyasa dengesi nasıl oluşur?"];
 docs[2].chips=["Quicksort nasıl çalışır?","Big-O nedir?"];
 const store=JSON.parse(localStorage.getItem("sn")||'{"notes":[],"answered":0,"correct":0,"streak":4,"wrong":{}}');
 store.srs=store.srs||{};
+const DEF={theme:"dark",rs:"m",newPerDay:10,quizN:3,quizD:"all",sumLen:"m",ai:"balanced",keys:true};
+const set=Object.assign({},DEF,JSON.parse(localStorage.getItem("sn_set")||"{}"));
+const saveSet=()=>localStorage.setItem("sn_set",JSON.stringify(set));
+function applyTheme(){
+  const d=document.documentElement;
+  const dark=set.theme==="system"?matchMedia("(prefers-color-scheme: dark)").matches:set.theme==="dark";
+  dark?d.dataset.theme="dark":d.removeAttribute("data-theme");
+}
+function applyRS(){document.documentElement.style.setProperty("--rs",{s:"15.5px",m:"17.5px",l:"19.5px"}[set.rs]||"17.5px")}
+applyTheme();applyRS();
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{if(set.theme==="system")applyTheme()});
 const save=()=>localStorage.setItem("sn",JSON.stringify(store));
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 let cur=docs[0],zoom=1,curPage=1;
@@ -561,22 +594,22 @@ function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clea
 /* =============== NAV =============== */
 const isGuest=()=>localStorage.getItem("sn_guest")==="1";
 function go(v){
-  if((v==="home"||v==="study")&&!isGuest())v="login";
+  if((v==="home"||v==="study"||v==="settings")&&!isGuest())v="login";
   if(v==="login"&&isGuest())v="home";
   if(v==="landing")document.querySelector("#landing").scrollTop=0;
-  $("#login").hidden=v!=="login";$("#landing").hidden=v!=="landing";$("#home").hidden=v!=="home";$("#study").hidden=v!=="study";
+  $("#login").hidden=v!=="login";$("#landing").hidden=v!=="landing";$("#home").hidden=v!=="home";$("#study").hidden=v!=="study";$("#settings").hidden=v!=="settings";
   $$("nav button").forEach(b=>b.classList.toggle("on",b.dataset.go===v));
-  const app=v==="home"||v==="study";$("#hcta").hidden=app||v==="login";$("#hav").hidden=!app;$("#mainnav").hidden=!app;$("#umenu").hidden=true;
-  if(v==="study")renderStudy();else renderHome();
+  const app=v==="home"||v==="study"||v==="settings";$("#hcta").hidden=app||v==="login";$("#hav").hidden=!app;$("#mainnav").hidden=!app;$("#umenu").hidden=true;
+  if(v==="study")renderStudy();else if(v==="settings")renderSettings();else renderHome();
 }
 $$("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
 $("#logo").onclick=()=>go(isGuest()?"home":"landing");
 $("#guest").onclick=()=>{localStorage.setItem("sn_guest","1");go("home")};
 $("#hav").onclick=e=>{e.stopPropagation();$("#lmenu").hidden=true;$("#umenu").hidden=!$("#umenu").hidden};
 document.addEventListener("click",()=>{$("#umenu").hidden=true;$("#lmenu").hidden=true});
+$("#openSet").onclick=()=>go("settings");
 $("#logout").onclick=()=>{localStorage.removeItem("sn_guest");go("landing")};
-$("#theme").onclick=()=>{const d=document.documentElement;const n=d.dataset.theme==="dark"?"light":"dark";n==="dark"?d.dataset.theme="dark":d.removeAttribute("data-theme");localStorage.setItem("th",n)};
-const th0=localStorage.getItem("th");if(th0===null||th0==="dark")document.documentElement.dataset.theme="dark";
+$("#theme").onclick=()=>{set.theme=document.documentElement.dataset.theme==="dark"?"light":"dark";saveSet();applyTheme();if(!$("#settings").hidden)renderSettings()};
 function open(id){cur=docs.find(d=>d.id==id);go("study")}
 
 /* =============== HOME =============== */
@@ -668,7 +701,7 @@ $("#selCard").onclick=()=>{cur.cards.push([selTxt.slice(0,60),`Kaynak metin (s.$
   };
   $("#side").onclick=()=>st.classList.toggle("noside");
   addEventListener("keydown",e=>{
-    if($("#study").hidden)return;
+    if($("#study").hidden||!set.keys)return;
     const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
     if(e.key==="/"&&!typing){e.preventDefault();$("#find").focus()}
     if(typing)return;
@@ -724,7 +757,8 @@ $("#send").onclick=ask;
 $("#q").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();ask()}});
 
 /* ---- Özet ---- */
-let sl="m";
+let sl=set.sumLen;
+$$("#sumLen button").forEach(b=>b.classList.toggle("on",b.dataset.l===sl));
 $$("#sumLen button").forEach(b=>b.onclick=()=>{sl=b.dataset.l;$$("#sumLen button").forEach(x=>x.classList.toggle("on",x===b));renderSum()});
 async function renderSum(){
   if(cur.real){
@@ -749,7 +783,7 @@ async function renderSum(){
 }
 
 /* ---- Test ---- */
-let qc={n:3,d:"all"},run=null;
+let qc={n:set.quizN,d:set.quizD},run=null;
 function renderQuizSetup(){
   run=null;
   $("#quizArea").innerHTML=`<div class="card"><h3>Kaynaklı test üret</h3><p style="font-size:14px;color:var(--muted)">Sorular yalnızca bu dokümandan üretilir; her cevapta kaynak sayfa gösterilir.</p>
@@ -802,7 +836,12 @@ const today=()=>Math.floor(Date.now()/864e5);
 const ckey=(d,c)=>d.id+"|"+c[0];
 function dueList(only){
   const t=today(),out=[];
-  for(const d of (only?[only]:docs))for(const c of d.cards||[]){const r=store.srs[ckey(d,c)];if(!r||r.due<=t)out.push({d,c,isNew:!r})}
+  let room=set.newPerDay===0?Infinity:Math.max(0,set.newPerDay-(store.newDay&&store.newDay.d===t?store.newDay.n:0));
+  for(const d of (only?[only]:docs))for(const c of d.cards||[]){
+    const r=store.srs[ckey(d,c)];
+    if(!r){if(room>0){room--;out.push({d,c,isNew:true})}}
+    else if(r.due<=t)out.push({d,c,isNew:false});
+  }
   return out;
 }
 function schedule(r,g){
@@ -816,6 +855,7 @@ const ivLabel=n=>n===0?"<10 dk":n+" gün";
 function startReview(){cmode="review";rq=dueList().sort(()=>Math.random()-.5);ci=0;rsess={total:rq.length,done:0};renderCards()}
 function rate(item,g){
   const k=ckey(item.d,item.c),r=schedule(store.srs[k],g);
+  if(!store.srs[k]){const t=today();store.newDay=store.newDay&&store.newDay.d===t?store.newDay:{d:t,n:0};store.newDay.n++}
   store.srs[k]={ease:r.ease,reps:r.reps,interval:r.interval,due:today()+r.interval};save();
   if(cmode==="review"){rq.splice(ci,1);if(g===0)rq.push(item);else rsess.done++;if(ci>=rq.length)ci=0}
   else ci=(ci+1)%(cur.cards.length||1);
@@ -892,13 +932,95 @@ async function addFiles(fl){
     toast(j.length+" dosya eklendi");renderStudy();
   }catch(e){toast("Hata: "+e.message)}
 }
-const post=async(u,b)=>{const r=await fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...b,lang})});const j=await r.json();if(!r.ok)throw new Error(j.error);return j};
+const post=async(u,b)=>{const r=await fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...b,lang,style:set.ai})});const j=await r.json();if(!r.ok)throw new Error(j.error);return j};
 $("#file").onchange=e=>addFiles(e.target.files);
 const drop=$("#drop");
 ["dragover","dragenter"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("over")}));
 ["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("over")}));
 drop.addEventListener("drop",e=>addFiles(e.dataTransfer.files));
 
+
+/* =============== FOOTER + BİLGİ PENCERESİ =============== */
+const L=(tr,en)=>lang==="en"?en:tr;
+const INFO={
+  contact:["İletişim","İletişim bilgileri yakında eklenecek."],
+  privacy:["Gizlilik","Notların, ilerlemen ve ayarların bu tarayıcıda saklanır. Yüklediğin dosyalar sunucuda tutulur; Ayarlar'dan silebilirsin. Yapay zeka özelliklerinde ilgili metin, cevap üretmek için Anthropic API'ye gönderilir."],
+  terms:["Kullanım koşulları","StudyNav şu an bir demo sürümüdür ve olduğu gibi sunulur. Yapay zeka cevapları hata içerebilir; önemli bilgileri kaynak materyalden doğrula."]
+};
+function openInfo(k){$("#infoT").textContent=INFO[k][0];$("#infoB").textContent=INFO[k][1];$("#info").hidden=false}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-info]");if(b){openInfo(b.dataset.info);return}
+  if(e.target.id==="info"||e.target.id==="infoX")$("#info").hidden=true;
+});
+addEventListener("keydown",e=>{if(e.key==="Escape")$("#info").hidden=true});
+["#landing .lw","#home .wrap","#settings .wrap"].forEach(sel=>{
+  const f=document.createElement("footer");f.className="foot";
+  f.innerHTML='<div class="fl"><button data-info="contact">İletişim</button><button data-info="privacy">Gizlilik</button><button data-info="terms">Kullanım koşulları</button></div><span>© 2026 StudyNav</span>';
+  $(sel).appendChild(f);
+});
+
+/* =============== AYARLAR =============== */
+const segC=(k,opts,cur)=>`<div class="seg" data-k="${k}">${opts.map(([v,l])=>`<button data-v="${v}" class="${String(cur)===String(v)?"on":""}">${l}</button>`).join("")}</div>`;
+const srow=(t,d,c)=>`<div class="srow"><div><div class="st">${t}</div><div class="sd">${d}</div></div>${c}</div>`;
+const sbtn=(id,l,danger)=>`<button class="btn s sm ${danger?"danger":""}" id="${id}">${l}</button>`;
+function renderSettings(){
+  $("#setBody").innerHTML=`
+  <div class="scard"><h3>Görünüm</h3>
+    ${srow("Tema","Koyu, açık ya da cihazın ayarını takip et.",segC("theme",[["dark","Koyu"],["light","Açık"],["system","Sistem"]],set.theme))}
+    ${srow("Dil","Arayüz dili. Yapay zeka cevapları da bu dilde gelir.",segC("lang",[["tr","Türkçe"],["en","English"]],lang))}
+    ${srow("Okuma yazı boyutu","Dokümanın okuyucudaki yazı büyüklüğü.",segC("rs",[["s","Küçük"],["m","Orta"],["l","Büyük"]],set.rs))}
+  </div>
+  <div class="scard"><h3>Çalışma</h3>
+    ${srow("Günlük yeni kart limiti","Günlük tekrarda bir günde kaç yeni kart gösterilsin.",segC("newPerDay",[[5,"5"],[10,"10"],[20,"20"],[0,"Sınırsız"]],set.newPerDay))}
+    ${srow("Varsayılan test soru sayısı","Testi başlatırken seçili gelen soru sayısı.",segC("quizN",[[3,"3"],[5,"5"]],set.quizN))}
+    ${srow("Varsayılan test zorluğu","Testi başlatırken seçili gelen zorluk.",segC("quizD",[["all","Karışık"],["e","Kolay"],["m","Orta"],["h","Zor"]],set.quizD))}
+    ${srow("Varsayılan özet uzunluğu","Özet sekmesi bu uzunlukla açılır.",segC("sumLen",[["s","Kısa"],["m","Orta"],["l","Detaylı"]],set.sumLen))}
+  </div>
+  <div class="scard"><h3>Yapay zeka</h3>
+    ${srow("Cevap uzunluğu","Sohbet cevaplarının ayrıntı düzeyi. Yapay zeka açıkken geçerlidir.",segC("ai",[["short","Kısa"],["balanced","Dengeli"],["long","Ayrıntılı"]],set.ai))}
+  </div>
+  <div class="scard"><h3>Klavye</h3>
+    ${srow("Klavye kısayolları","← → sayfa, / ara, 1–5 sekmeler, [ menü, c soru kutusu.",segC("keys",[[true,"Etkin"],[false,"Devre dışı"]],set.keys))}
+  </div>
+  <div class="scard"><h3>Veri</h3>
+    ${srow("Verileri dışa aktar","Ayarlar, notlar ve ilerlemeni JSON dosyası olarak indir.",sbtn("dExport","Dışa aktar"))}
+    ${srow("İlerlemeyi sıfırla","Test sonuçları ve kart tekrar geçmişi silinir.",sbtn("dReset","Sıfırla",1))}
+    ${srow("Notları sil","Tüm notların silinir.",sbtn("dNotes","Notları sil",1))}
+    ${srow("Yüklenen dosyaları sil","Sunucuya yüklediğin PDF, Word ve PowerPoint dosyaları silinir.",sbtn("dFiles","Dosyaları sil",1))}
+  </div>
+  <div class="scard"><h3>Hesap</h3>
+    ${srow("Misafir hesabı","Bu tarayıcıda misafir olarak kullanıyorsun.",sbtn("dOut","Çıkış yap"))}
+  </div>`;
+  $$("#setBody .seg").forEach(g=>g.querySelectorAll("button").forEach(b=>b.onclick=()=>changeSet(g.dataset.k,b.dataset.v)));
+  $("#dExport").onclick=exportData;
+  $("#dReset").onclick=()=>{if(!confirm(L("Test sonuçları ve kart tekrar geçmişi silinsin mi?","Delete quiz results and card review history?")))return;
+    store.answered=0;store.correct=0;store.wrong={};store.srs={};store.newDay=null;save();toast("Sıfırlandı")};
+  $("#dNotes").onclick=()=>{if(!confirm(L("Tüm notların silinsin mi?","Delete all your notes?")))return;store.notes=[];save();toast("Notlar silindi")};
+  $("#dFiles").onclick=async()=>{
+    const real=docs.filter(d=>d.real);if(!real.length){toast("Silinecek dosya yok");return}
+    if(!confirm(L("Yüklediğin tüm dosyalar sunucudan silinsin mi?","Delete all your uploaded files from the server?")))return;
+    for(const d of real){try{await fetch("/api/docs/"+d.id,{method:"DELETE"})}catch{}docs.splice(docs.indexOf(d),1)}
+    if(cur.real)cur=docs[0];toast("Dosyalar silindi");
+  };
+  $("#dOut").onclick=()=>{localStorage.removeItem("sn_guest");go("landing")};
+}
+function changeSet(k,v){
+  if(k==="lang"){setLang(v);renderSettings();toast("Kaydedildi");return}
+  if(["newPerDay","quizN"].includes(k))v=+v;
+  if(k==="keys")v=v==="true";
+  set[k]=v;saveSet();
+  if(k==="theme")applyTheme();
+  if(k==="rs")applyRS();
+  if(k==="quizN")qc.n=v;
+  if(k==="quizD")qc.d=v;
+  if(k==="sumLen"){sl=v;$$("#sumLen button").forEach(b=>b.classList.toggle("on",b.dataset.l===v))}
+  renderSettings();toast("Kaydedildi");
+}
+function exportData(){
+  const data={exported:new Date().toISOString(),settings:set,progress:store,files:docs.filter(d=>d.real).map(d=>({name:d.name,pages:d.pages.length}))};
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
+  a.download="studynav-data.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast("İndirildi");
+}
 
 /* =============== DİL (TR / EN) =============== */
 let lang=localStorage.getItem("lang")||((navigator.language||"").toLowerCase().startsWith("tr")?"tr":"en");
@@ -967,7 +1089,27 @@ const EN={
 "Talep yasası nedir?":"What is the law of demand?","Piyasa dengesi nasıl oluşur?":"How does market equilibrium form?","Quicksort nasıl çalışır?":"How does quicksort work?","Big-O nedir?":"What is Big-O?",
 "Hücre Biyolojisi":"Cell Biology","Mikroekonomi":"Microeconomics","Algoritmalar":"Algorithms",
 "Hafta 3 – Hücre Zarı ve Organeller":"Week 3 – Cell Membrane and Organelles","Arz ve Talep – Ders Notları":"Supply and Demand – Lecture Notes","Sıralama Algoritmaları":"Sorting Algorithms",
-"Hücre Zarı ve Organeller":"Cell Membrane and Organelles"
+"Hücre Zarı ve Organeller":"Cell Membrane and Organelles",
+"Ayarlar":"Settings","Ayarlarını kişiselleştir; değişiklikler anında uygulanır ve bu tarayıcıda saklanır.":"Personalize StudyNav; changes apply instantly and are stored in this browser.",
+"Görünüm":"Appearance","Koyu, açık ya da cihazın ayarını takip et.":"Dark, light, or follow your device.","Koyu":"Dark","Açık":"Light","Sistem":"System",
+"Dil":"Language","Arayüz dili. Yapay zeka cevapları da bu dilde gelir.":"Interface language. AI answers use it too.",
+"Okuma yazı boyutu":"Reading text size","Dokümanın okuyucudaki yazı büyüklüğü.":"Text size of the document in the reader.","Küçük":"Small","Büyük":"Large",
+"Çalışma":"Study","Günlük yeni kart limiti":"Daily new card limit","Günlük tekrarda bir günde kaç yeni kart gösterilsin.":"How many new cards appear in daily review each day.","Sınırsız":"Unlimited",
+"Varsayılan test soru sayısı":"Default quiz length","Testi başlatırken seçili gelen soru sayısı.":"Number of questions preselected when starting a quiz.",
+"Varsayılan test zorluğu":"Default quiz difficulty","Testi başlatırken seçili gelen zorluk.":"Difficulty preselected when starting a quiz.",
+"Varsayılan özet uzunluğu":"Default summary length","Özet sekmesi bu uzunlukla açılır.":"The Summary tab opens with this length.",
+"Yapay zeka":"AI","Cevap uzunluğu":"Answer length","Sohbet cevaplarının ayrıntı düzeyi. Yapay zeka açıkken geçerlidir.":"How detailed chat answers are. Applies when AI is on.","Dengeli":"Balanced","Ayrıntılı":"Detailed",
+"Klavye":"Keyboard","Klavye kısayolları":"Keyboard shortcuts","← → sayfa, / ara, 1–5 sekmeler, [ menü, c soru kutusu.":"← → page, / search, 1–5 tabs, [ menu, c question box.","Etkin":"On","Devre dışı":"Off",
+"Veri":"Data","Verileri dışa aktar":"Export my data","Ayarlar, notlar ve ilerlemeni JSON dosyası olarak indir.":"Download settings, notes and progress as a JSON file.","Dışa aktar":"Export",
+"İlerlemeyi sıfırla":"Reset progress","Test sonuçları ve kart tekrar geçmişi silinir.":"Quiz results and card review history will be deleted.","Sıfırla":"Reset",
+"Notları sil":"Delete notes","Tüm notların silinir.":"All your notes will be deleted.",
+"Yüklenen dosyaları sil":"Delete uploaded files","Sunucuya yüklediğin PDF, Word ve PowerPoint dosyaları silinir.":"Your uploaded PDF, Word and PowerPoint files will be removed from the server.","Dosyaları sil":"Delete files",
+"Misafir hesabı":"Guest account","Bu tarayıcıda misafir olarak kullanıyorsun.":"You're using StudyNav as a guest in this browser.",
+"Kaydedildi":"Saved","İndirildi":"Downloaded","Sıfırlandı":"Reset done","Notlar silindi":"Notes deleted","Dosyalar silindi":"Files deleted","Silinecek dosya yok":"No files to delete",
+"İletişim":"Contact","Gizlilik":"Privacy","Kullanım koşulları":"Terms of use","Kapat":"Close",
+"İletişim bilgileri yakında eklenecek.":"Contact details will be added soon.",
+"Notların, ilerlemen ve ayarların bu tarayıcıda saklanır. Yüklediğin dosyalar sunucuda tutulur; Ayarlar'dan silebilirsin. Yapay zeka özelliklerinde ilgili metin, cevap üretmek için Anthropic API'ye gönderilir.":"Your notes, progress and settings are stored in this browser. Uploaded files are kept on the server; you can delete them in Settings. When AI features are used, the relevant text is sent to the Anthropic API to generate answers.",
+"StudyNav şu an bir demo sürümüdür ve olduğu gibi sunulur. Yapay zeka cevapları hata içerebilir; önemli bilgileri kaynak materyalden doğrula.":"StudyNav is currently a demo and is provided as is. AI answers can contain mistakes; verify important information against the source material."
 };
 const T=x=>EN[x]||x;
 const RULES=[
