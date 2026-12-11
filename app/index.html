@@ -32,14 +32,15 @@ input,textarea,select{font:inherit;color:var(--ink)}
 [hidden]{display:none!important}
 .app{display:grid;grid-template-rows:64px 1fr;height:100vh}
 /* header */
-header{backdrop-filter:saturate(1.4) blur(14px);position:relative;z-index:5;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding:0 32px;border-bottom:1px solid var(--hairline);background:var(--glass)}
-.logo{grid-column:1;justify-self:start;display:flex;align-items:center;gap:9px;font:400 25px var(--serif);color:var(--ink);letter-spacing:-.5px;cursor:pointer}
+header{backdrop-filter:saturate(1.4) blur(14px);position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 32px;border-bottom:1px solid var(--hairline);background:var(--glass)}
+.hl{display:flex;align-items:stretch;gap:40px;height:100%}
+.logo{display:flex;align-items:center;gap:9px;font:400 25px var(--serif);color:var(--ink);letter-spacing:-.5px;cursor:pointer}
 .logo b{color:var(--primary);font-weight:400}
-nav{grid-column:2;display:flex;gap:2px;padding:4px;border:1px solid var(--hairline);background:var(--soft);border-radius:99px}
-nav button{padding:7px 18px;border-radius:99px;font-weight:500;font-size:14px;color:var(--muted);transition:.15s}
+nav{display:flex;align-items:stretch;gap:28px}
+nav button{display:flex;align-items:center;padding:0 2px;font-weight:500;font-size:14.5px;color:var(--muted);transition:color .15s;box-shadow:inset 0 -2px 0 transparent}
 nav button:hover{color:var(--ink)}
-nav button.on{color:var(--ink);background:var(--paper);box-shadow:0 1px 3px rgba(0,0,0,.18),0 0 0 1px var(--hairline)}
-.hr{grid-column:3;justify-self:end;display:flex;align-items:center;gap:10px}
+nav button.on{color:var(--ink);box-shadow:inset 0 -2px 0 var(--primary)}
+.hr{display:flex;align-items:center;gap:10px}
 .lang{display:flex;border:1px solid var(--hairline);border-radius:99px;padding:2px;background:var(--soft)}
 .lang button{font:600 12px var(--sans);letter-spacing:.5px;padding:5px 10px;border-radius:99px;color:var(--muted)}
 .lang button.on{background:var(--paper);color:var(--ink);box-shadow:0 0 0 1px var(--hairline)}
@@ -78,18 +79,27 @@ nav button.on{color:var(--ink);background:var(--paper);box-shadow:0 1px 3px rgba
 button.avatar{border:0}
 .umenu button.on{color:var(--primary-ink);font-weight:600}.umenu button.on::after{content:"✓";float:right}
 /* ===== FOOTER / DIALOG / SETTINGS ===== */
-.foot{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;border-top:1px solid var(--hairline);margin-top:88px;padding:28px 0 40px;color:var(--muted);font-size:14px}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;border-top:1px solid var(--hairline);padding:22px 32px;color:var(--muted);font-size:14px;flex:none}
 .fl{display:flex;gap:30px;flex-wrap:wrap}
-.fl button{font-weight:500;color:var(--ink);font-size:15px}.fl button:hover{color:var(--primary)}
+.fl button{font-weight:500;color:var(--ink);font-size:15px;padding:0}.fl button:hover{color:var(--primary)}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;z-index:100;backdrop-filter:blur(3px)}
 .dlg{background:var(--paper);border:1px solid var(--hairline);border-radius:18px;padding:28px;max-width:460px;width:calc(100% - 40px);display:flex;flex-direction:column;gap:12px;box-shadow:0 30px 80px -20px rgba(0,0,0,.6)}
 .dlg h3{font:400 26px var(--serif);color:var(--ink);letter-spacing:-.5px}.dlg p{color:var(--body);line-height:1.65}.dlg .btn{align-self:flex-end;margin-top:6px}
-#settings{overflow:auto;padding:40px 48px 24px}
-#settings .sw{max-width:780px}
+#settings{overflow:auto}
+#settings .sw{max-width:1036px;padding:40px 48px 40px}
 .scard{background:var(--paper);border:1px solid var(--hairline);border-radius:16px;margin-bottom:18px;box-shadow:var(--shadow);overflow:hidden}
 .scard h3{font:600 12px var(--sans);letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);padding:18px 24px 6px}
 .srow{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:16px 24px;border-top:1px solid var(--hairline)}
-.scard h3+.srow{border-top:0}
+.scard>.srow:first-child{border-top:0}
+.sgrid{display:grid;grid-template-columns:210px minmax(0,1fr);gap:28px;align-items:start}
+.snav{display:flex;flex-direction:column;gap:2px;position:sticky;top:8px}
+.snav button{text-align:left;padding:10px 14px;border-radius:10px;font-weight:500;color:var(--muted);transition:.15s}
+.snav button:hover{background:var(--soft);color:var(--ink)}
+.snav button.on{background:var(--card);color:var(--primary-ink)}
+.snav .sreset{margin-top:14px;font-size:13px;border-top:1px solid var(--hairline);border-radius:0 0 10px 10px;padding-top:16px}
+.prev{padding:18px 24px 24px;border-top:1px solid var(--hairline);background:var(--soft)}
+.prev p{margin-top:8px;font-size:var(--rs,17.5px);line-height:1.8;color:var(--ink)}
+@media(max-width:800px){.sgrid{grid-template-columns:1fr}.snav{flex-direction:row;overflow-x:auto;position:static}.snav .sreset{margin:0;border:0;padding:10px 14px}}
 .st{font-weight:500;color:var(--ink)}.sd{font-size:13px;color:var(--muted);max-width:430px;margin-top:2px}
 .srow .seg{margin:0;flex-wrap:nowrap}
 .btn.danger{color:var(--error);border-color:var(--error)}.btn.danger:hover{background:var(--error-bg)}
@@ -154,8 +164,12 @@ button.avatar{border:0}
 .due{display:flex;align-items:center;justify-content:space-between;gap:20px;background:var(--card);border:1px solid var(--hairline);border-radius:16px;padding:18px 24px;margin:-14px 0 32px}
 .due .dt{font:600 18px var(--sans);color:var(--ink)}.due .dm{font-size:14px;color:var(--muted);margin-top:2px}
 /* ===== HOME ===== */
-#home{overflow:auto;padding:40px 48px 64px}
+#home{overflow:auto}
 .wrap{max-width:1100px;margin:0 auto}
+#home>.wrap{max-width:1196px;padding:40px 48px 64px}
+#landing,#home,#settings{display:flex;flex-direction:column}
+#landing>.lw,#home>.wrap,#settings>.wrap{flex:1 0 auto;width:100%}
+#landing>.lw{padding-bottom:88px}
 .hello{font:400 44px/1.1 var(--serif);color:var(--ink);letter-spacing:-1px;margin-bottom:6px}
 .sub{color:var(--muted);margin-bottom:28px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:32px}
@@ -197,6 +211,20 @@ aside{background:var(--paper);border-right:1px solid var(--hairline);padding:18p
 aside .cap{padding:0 8px 8px;display:block}
 .cgroup{margin-bottom:16px}
 .doc{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:9px 10px;border-radius:8px}
+.docw{position:relative;border-radius:8px;transition:box-shadow .1s}
+.docw .doc{padding-right:36px}
+.dmore{position:absolute;right:4px;top:8px;width:26px;height:26px;border-radius:6px;display:grid;place-items:center;color:var(--muted);opacity:0}
+.docw:hover .dmore,.dmore:focus-visible{opacity:1}.dmore:hover{background:var(--strong);color:var(--ink)}
+.docw.dragging{opacity:.35}
+.docw.drop-before{box-shadow:0 -2px 0 var(--primary)}.docw.drop-after{box-shadow:0 2px 0 var(--primary)}
+.cgroup{border-radius:10px;transition:background .12s}.cgroup.over{background:var(--card)}
+.egrp{margin:4px 8px 0;padding:10px;border:1px dashed var(--strong);border-radius:8px;font-size:12px;color:var(--muted-soft);text-align:center}
+.dren{width:calc(100% - 16px);margin:6px 8px;height:34px;border:1px solid var(--primary);border-radius:8px;padding:0 10px;background:var(--paper);font-size:14px}
+.dmenu{position:fixed;z-index:60;min-width:200px;background:var(--paper);border:1px solid var(--hairline);border-radius:12px;padding:6px;box-shadow:0 20px 50px -15px rgba(0,0,0,.5)}
+.dmenu button{display:flex;width:100%;justify-content:space-between;gap:12px;text-align:left;padding:9px 12px;border-radius:8px;font-size:14px;color:var(--ink)}
+.dmenu button:hover{background:var(--soft)}.dmenu .danger{color:var(--error)}
+.dmenu .lbl{padding:8px 12px 4px;font:600 11px var(--sans);letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
+.dmenu .sep{height:1px;background:var(--hairline);margin:4px 0}
 .doc:hover{background:var(--soft)}.doc.on{background:var(--card)}.doc.on .t{color:var(--primary-ink)}
 .doc .t{font-weight:500;color:var(--ink);font-size:14px;line-height:1.3}.doc .m{font-size:12px;color:var(--muted)}
 .drop{margin:8px 8px 0;border:1.5px dashed var(--strong);border-radius:12px;padding:16px 12px;text-align:center;font-size:13px;color:var(--muted);cursor:pointer;display:block}
@@ -293,11 +321,13 @@ section.panel{display:flex;flex-direction:column;min-height:0;background:var(--p
 <body>
 <div class="app">
   <header>
+    <div class="hl">
     <div class="logo" id="logo"><span>Study<b>Nav</b></span></div>
     <nav id="mainnav" hidden>
       <button data-go="home">Panel</button>
       <button data-go="study">Çalışma alanı</button>
     </nav>
+    </div>
     <div class="hr">
       <div style="position:relative">
         <button class="iconbtn" id="langbtn" aria-label="Language" title="Language">
@@ -461,7 +491,7 @@ section.panel{display:flex;flex-direction:column;min-height:0;background:var(--p
 
   <!-- STUDY -->
   <div id="study" hidden>
-    <aside>
+    <aside id="aside-scroll">
       <div id="docs"></div>
       <label class="drop" id="drop"><input type="file" id="file" accept=".pdf,.docx,.pptx,application/pdf" multiple>PDF, Word veya PowerPoint yükle<br>veya buraya sürükle</label>
     </aside>
@@ -573,6 +603,7 @@ docs[1].chips=["Talep yasası nedir?","Piyasa dengesi nasıl oluşur?"];
 docs[2].chips=["Quicksort nasıl çalışır?","Big-O nedir?"];
 const store=JSON.parse(localStorage.getItem("sn")||'{"notes":[],"answered":0,"correct":0,"streak":4,"wrong":{}}');
 store.srs=store.srs||{};
+store.dm=store.dm||{};store.hidden=store.hidden||[];store.order=store.order||[];
 const DEF={theme:"dark",rs:"m",newPerDay:10,quizN:3,quizD:"all",sumLen:"m",ai:"balanced",keys:true};
 const set=Object.assign({},DEF,JSON.parse(localStorage.getItem("sn_set")||"{}"));
 const saveSet=()=>localStorage.setItem("sn_set",JSON.stringify(set));
@@ -620,38 +651,144 @@ function renderHome(){
   $("#stats").innerHTML=[[store.streak+" gün","Çalışma serisi"],[docs.length,"Yüklü materyal"],[store.answered,"Çözülen soru"],[store.answered?acc+"%":"—","Doğruluk oranı"]]
     .map(([v,l])=>`<div class="stat"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
   const last=docs.find(d=>d.done>0&&d.done<d.pages.length)||docs[0];
-  $("#contT").textContent=last.name;
-  $("#contM").textContent=`${courses.find(c=>c.id===last.course).name} · ${last.done}/${last.pages.length} sayfa okundu`;
-  $("#contB").style.width=(last.done/last.pages.length*100)+"%";
-  $("#contGo").onclick=()=>open(last.id);
+  document.querySelector(".cont").hidden=!last;
+  if(last){
+    $("#contT").textContent=last.name;
+    $("#contM").textContent=`${courses.find(c=>c.id===last.course).name} · ${last.done}/${last.pages.length} sayfa okundu`;
+    $("#contB").style.width=(last.done/last.pages.length*100)+"%";
+    $("#contGo").onclick=()=>open(last.id);
+  }
   const nd=dueList().length;$("#dueBox").hidden=!nd;
   $("#dueT").textContent=nd+" kart tekrar zamanı";
-  $("#dueGo").onclick=()=>{const first=docs.find(d=>dueList(d).length)||cur;cur=first;go("study");tab("cards");startReview()};
+  $("#dueGo").onclick=()=>{const first=docs.find(d=>dueList(d).length)||cur||docs[0];cur=first;go("study");tab("cards");startReview()};
   $("#courses").innerHTML=courses.map(c=>{
     const ds=docs.filter(d=>d.course===c.id),tot=ds.reduce((a,d)=>a+d.pages.length,0),dn=ds.reduce((a,d)=>a+d.done,0);
     const pc=tot?Math.round(dn/tot*100):0;
     return `<button class="course" data-c="${c.id}"><h4><span class="dot" style="background:${c.color}"></span>${c.name}</h4><div class="m">${c.code} · ${ds.length} materyal · %${pc} tamamlandı</div><div class="prog"><i style="width:${pc}%;background:${c.color}"></i></div></button>`}).join("");
   $$(".course").forEach(b=>b.onclick=()=>{const d=docs.find(x=>x.course===b.dataset.c);if(d)open(d.id)});
-  $("#recent").innerHTML=docs.map(d=>`<button class="row" data-id="${d.id}"><span class="ic">PDF</span><span class="grow"><div class="t">${d.name}</div><div class="m">${courses.find(c=>c.id===d.course).name} · ${d.pages.length} sayfa</div></span><span class="pill">${d.quiz.length} soru</span></button>`).join("");
+  $("#recent").innerHTML=docs.map(d=>`<button class="row" data-id="${d.id}"><span class="ic">${(d.type||"pdf").toUpperCase()}</span><span class="grow"><div class="t">${d.name}</div><div class="m">${courses.find(c=>c.id===d.course).name} · ${d.pages.length} sayfa</div></span><span class="pill">${d.quiz.length} soru</span></button>`).join("");
   $$("#recent .row").forEach(b=>b.onclick=()=>open(b.dataset.id));
   const wk=Object.entries(store.wrong).sort((a,b)=>b[1]-a[1]).slice(0,4);
   $("#weak").innerHTML=wk.length?wk.map(([k,v])=>`<div class="weak"><span>${esc(k)}</span><span class="meter"><i style="width:${Math.min(100,v*34)}%"></i></span></div>`).join(""):`<div class="empty">Henüz yanlış yaptığın soru yok. Bir test çözdüğünde zayıf konuların burada görünür.</div>`;
 }
 
 /* =============== STUDY =============== */
+const DOTS='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>';
+function renderDocList(){
+  $("#docs").innerHTML=courses.map(c=>{
+    const ds=docs.filter(d=>d.course===c.id);
+    return `<div class="cgroup" data-c="${c.id}"><span class="cap">${c.name}</span>${ds.length?ds.map(d=>`<div class="docw" draggable="true" data-id="${d.id}"><button class="doc ${d===cur?"on":""}"><span class="ic">${(d.type||"pdf").toUpperCase()}</span><span><div class="t">${esc(d.name)}</div><div class="m">${d.pages.length} sayfa</div></span></button><button class="dmore" aria-label="Seçenekler" title="Seçenekler">${DOTS}</button></div>`).join(""):`<div class="egrp">Buraya sürükle</div>`}</div>`;
+  }).join("");
+}
 function renderStudy(){
-  $("#docs").innerHTML=courses.map(c=>{const ds=docs.filter(d=>d.course===c.id);if(!ds.length)return"";
-    return `<div class="cgroup"><span class="cap">${c.name}</span>${ds.map(d=>`<button class="doc ${d===cur?'on':''}" data-id="${d.id}"><span class="ic">PDF</span><span><div class="t">${d.name}</div><div class="m">${d.pages.length} sayfa</div></span></button>`).join("")}</div>`}).join("");
-  $$(".doc").forEach(b=>b.onclick=()=>{cur=docs.find(d=>d.id==b.dataset.id);curPage=1;cmode="study";ci=0;renderStudy()});
+  renderDocList();
+  if(!cur){
+    $("#dtitle").textContent="";$("#pgind").textContent="";
+    $("#reader").innerHTML=`<div class="empty" style="margin-top:80px">Henüz doküman yok. Bir PDF, Word veya PowerPoint dosyası yükle.</div>`;
+    ["#log","#sumBody","#quizArea","#cardsArea","#notesArea"].forEach(q=>$(q).innerHTML=`<div class="empty">Önce bir doküman seç.</div>`);
+    return;
+  }
   $("#dtitle").textContent=cur.name;
   renderReader();resetChat();if(!cur.real)renderSum();else $("#sumBody").innerHTML=`<div class="empty">Özet için bir uzunluk seç.</div>`;renderQuizSetup();renderCards();renderNotes();
 }
+
+/* ---- doküman yönetimi: taşı / yeniden adlandır / sil / sürükle ---- */
+const patchDoc=d=>fetch("/api/docs/"+d.id,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:d.name,course:d.course})}).catch(()=>{});
+function remember(d){store.dm[d.id]={...(store.dm[d.id]||{}),name:d.name,course:d.course};store.order=docs.map(x=>x.id);save()}
+function moveDoc(id,course,refId,after){
+  const d=docs.find(x=>x.id==id);if(!d)return;
+  const changed=d.course!==course;
+  docs.splice(docs.indexOf(d),1);d.course=course;
+  let idx;
+  if(refId!=null){idx=docs.indexOf(docs.find(x=>x.id==refId))+(after?1:0)}
+  else{let last=-1;docs.forEach((x,i)=>{if(x.course===course)last=i});idx=last+1||docs.length}
+  docs.splice(idx,0,d);
+  remember(d);if(d.real&&changed)patchDoc(d);
+  renderDocList();if(changed)toast("Taşındı");
+}
+async function deleteDoc(d){
+  if(!confirm(L("Bu doküman silinsin mi?","Delete this document?")))return;
+  if(d.real){try{await fetch("/api/docs/"+d.id,{method:"DELETE"})}catch{}}else store.hidden.push(d.id);
+  docs.splice(docs.indexOf(d),1);delete store.dm[d.id];store.order=docs.map(x=>x.id);save();
+  if(cur===d){cur=docs[0]||null;cmode="study";ci=0;curPage=1}
+  toast("Doküman silindi");renderStudy();
+}
+function startRename(d){
+  const w=$(`#docs .docw[data-id="${d.id}"]`);if(!w)return;
+  w.draggable=false;w.innerHTML=`<input class="dren" maxlength="120" aria-label="Ad">`;
+  const i=w.firstChild;i.value=d.name;i.focus();i.select();
+  let done=false;
+  const fin=ok=>{
+    if(done)return;done=true;const v=i.value.trim();
+    if(ok&&v&&v!==d.name){d.name=v;remember(d);if(d.real)patchDoc(d);toast("Adı değiştirildi")}
+    renderDocList();if(d===cur)$("#dtitle").textContent=d.name;
+  };
+  i.onkeydown=e=>{e.stopPropagation();if(e.key==="Enter")fin(true);if(e.key==="Escape")fin(false)};
+  i.onblur=()=>fin(true);
+}
+const dmenu=document.createElement("div");dmenu.className="dmenu";dmenu.hidden=true;document.body.appendChild(dmenu);
+function openDocMenu(d,btn){
+  const r=btn.getBoundingClientRect();
+  dmenu.innerHTML=`<button data-a="rename">Yeniden adlandır</button><div class="lbl">Taşı</div>${courses.map(c=>`<button data-a="move" data-c="${c.id}"><span>${c.name}</span>${c.id===d.course?"<span>✓</span>":""}</button>`).join("")}<div class="sep"></div><button class="danger" data-a="del">Sil</button>`;
+  dmenu.hidden=false;
+  dmenu.style.left=Math.max(8,Math.min(r.left,innerWidth-216))+"px";dmenu.style.top=(r.bottom+4)+"px";
+  dmenu.onclick=e=>{
+    const b=e.target.closest("button");if(!b)return;dmenu.hidden=true;
+    if(b.dataset.a==="rename")startRename(d);
+    else if(b.dataset.a==="move"){if(b.dataset.c!==d.course)moveDoc(d.id,b.dataset.c,null,false)}
+    else if(b.dataset.a==="del")deleteDoc(d);
+  };
+}
+document.addEventListener("click",e=>{if(!e.target.closest(".dmenu"))dmenu.hidden=true});
+addEventListener("keydown",e=>{if(e.key==="Escape")dmenu.hidden=true});
+$("#aside-scroll")?.addEventListener("scroll",()=>{dmenu.hidden=true});
+(()=>{
+  const dl=$("#docs");let dragId=null;
+  const clear=()=>$$("#docs .drop-before,#docs .drop-after,#docs .over").forEach(x=>x.classList.remove("drop-before","drop-after","over"));
+  dl.addEventListener("click",e=>{
+    const w=e.target.closest(".docw");if(!w)return;
+    const d=docs.find(x=>x.id==w.dataset.id);if(!d)return;
+    const m=e.target.closest(".dmore");
+    if(m){e.stopPropagation();openDocMenu(d,m);return}
+    if(e.target.closest(".doc")){cur=d;curPage=1;cmode="study";ci=0;renderStudy()}
+  });
+  dl.addEventListener("dragstart",e=>{
+    const w=e.target.closest(".docw");if(!w)return;
+    dragId=w.dataset.id;w.classList.add("dragging");dmenu.hidden=true;
+    e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",dragId);
+  });
+  dl.addEventListener("dragend",()=>{dragId=null;$$("#docs .dragging").forEach(x=>x.classList.remove("dragging"));clear()});
+  dl.addEventListener("dragover",e=>{
+    if(dragId==null)return;
+    const w=e.target.closest(".docw"),g=e.target.closest(".cgroup");if(!g)return;
+    e.preventDefault();clear();
+    if(w&&w.dataset.id!=dragId){const r=w.getBoundingClientRect();w.classList.add(e.clientY<r.top+r.height/2?"drop-before":"drop-after")}
+    else if(!w)g.classList.add("over");
+  });
+  dl.addEventListener("drop",e=>{
+    if(dragId==null)return;e.preventDefault();
+    const w=e.target.closest(".docw"),g=e.target.closest(".cgroup");
+    if(!g||(w&&w.dataset.id==dragId)){clear();return}
+    let ref=null,after=false;
+    if(w){const r=w.getBoundingClientRect();ref=w.dataset.id;after=e.clientY>=r.top+r.height/2}
+    const id=dragId;dragId=null;clear();moveDoc(id,g.dataset.c,ref,after);
+  });
+})();
+function applyMeta(){
+  for(let i=docs.length-1;i>=0;i--)if(store.hidden.includes(docs[i].id))docs.splice(i,1);
+  docs.forEach(d=>{const m=store.dm[d.id];if(m){if(m.name)d.name=m.name;if(m.course)d.course=m.course}});
+  if(store.order.length)docs.sort((a,b)=>{const x=store.order.indexOf(a.id),y=store.order.indexOf(b.id);return(x<0?1e9:x)-(y<0?1e9:y)});
+  cur=docs.includes(cur)?cur:(docs[0]||null);
+}
+
 function renderReader(){
+  if(!cur)return;
   $("#reader").innerHTML=cur.pages.map((pg,i)=>`<article class="page" id="pg${i+1}" data-n="${i+1}" style="zoom:${zoom}"><span class="pn">s. ${i+1}</span><h2>${pg.t}</h2>${pg.p.map(x=>`<p>${x}</p>`).join("")}</article>`).join("");
   $("#zl").textContent=Math.round(zoom*100)+"%";updPg();
 }
-function updPg(){$("#pgind").textContent=`${curPage} / ${cur.pages.length}`}
+function updPg(){if(cur)$("#pgind").textContent=`${curPage} / ${cur.pages.length}`}
 function goto(n){
+  if(!cur)return;
   n=Math.max(1,Math.min(cur.pages.length,n));curPage=n;updPg();
   const el=$("#pg"+n);el.scrollIntoView({behavior:"smooth",block:"start"});
   el.classList.add("hl");setTimeout(()=>el.classList.remove("hl"),1600);
@@ -666,6 +803,7 @@ $("#reader").addEventListener("scroll",()=>{
 document.addEventListener("click",e=>{const c=e.target.closest(".cite");if(c)goto(+c.dataset.p)});
 /* doküman içi arama */
 $("#find").oninput=e=>{
+  if(!cur)return;
   const q=e.target.value.trim();
   $$(".page p").forEach((p,i)=>{
     const [d,pi]=[cur,p.closest(".page").dataset.n-1];const idx=[...p.parentNode.querySelectorAll("p")].indexOf(p);
@@ -678,6 +816,7 @@ $("#find").oninput=e=>{
 /* seçim menüsü */
 let selTxt="",selPg=1;
 $("#reader").addEventListener("mouseup",()=>setTimeout(()=>{
+  if(!cur)return;
   const s=getSelection(),t=s.toString().trim();
   if(t.length<3){$("#sel").hidden=true;return}
   const r=s.getRangeAt(0).getBoundingClientRect();selTxt=t;
@@ -724,7 +863,7 @@ function resetChat(){
   $$("#log .chip").forEach(c=>c.onclick=()=>{$("#q").value=c.textContent;ask()});
 }
 function ask(){
-  const q=$("#q").value.trim();if(!q)return;$("#q").value="";
+  const q=$("#q").value.trim();if(!q||!cur)return;$("#q").value="";
   const log=$("#log");
   log.insertAdjacentHTML("beforeend",`<div class="msg u"></div>`);log.lastElementChild.textContent=q;
   log.insertAdjacentHTML("beforeend",`<div class="msg dots"><span></span><span></span><span></span></div>`);
@@ -928,7 +1067,7 @@ async function addFiles(fl){
   try{
     const r=await fetch("/api/upload",{method:"POST",body:fd});
     const j=await r.json();if(!r.ok)throw new Error(j.error);
-    j.forEach(d=>docs.push(norm(d)));cur=docs[docs.length-1];curPage=1;
+    j.forEach(d=>docs.push(norm(d)));cur=docs[docs.length-1];curPage=1;store.order=docs.map(x=>x.id);save();
     toast(j.length+" dosya eklendi");renderStudy();
   }catch(e){toast("Hata: "+e.message)}
 }
@@ -943,9 +1082,9 @@ drop.addEventListener("drop",e=>addFiles(e.dataTransfer.files));
 /* =============== FOOTER + BİLGİ PENCERESİ =============== */
 const L=(tr,en)=>lang==="en"?en:tr;
 const INFO={
-  contact:["İletişim","İletişim bilgileri yakında eklenecek."],
-  privacy:["Gizlilik","Notların, ilerlemen ve ayarların bu tarayıcıda saklanır. Yüklediğin dosyalar sunucuda tutulur; Ayarlar'dan silebilirsin. Yapay zeka özelliklerinde ilgili metin, cevap üretmek için Anthropic API'ye gönderilir."],
-  terms:["Kullanım koşulları","StudyNav şu an bir demo sürümüdür ve olduğu gibi sunulur. Yapay zeka cevapları hata içerebilir; önemli bilgileri kaynak materyalden doğrula."]
+  contact:["İletişim","İçerik yakında eklenecek."],
+  privacy:["Gizlilik","İçerik yakında eklenecek."],
+  terms:["Kullanım koşulları","İçerik yakında eklenecek."]
 };
 function openInfo(k){$("#infoT").textContent=INFO[k][0];$("#infoB").textContent=INFO[k][1];$("#info").hidden=false}
 document.addEventListener("click",e=>{
@@ -953,7 +1092,7 @@ document.addEventListener("click",e=>{
   if(e.target.id==="info"||e.target.id==="infoX")$("#info").hidden=true;
 });
 addEventListener("keydown",e=>{if(e.key==="Escape")$("#info").hidden=true});
-["#landing .lw","#home .wrap","#settings .wrap"].forEach(sel=>{
+["#landing","#home","#settings"].forEach(sel=>{
   const f=document.createElement("footer");f.className="foot";
   f.innerHTML='<div class="fl"><button data-info="contact">İletişim</button><button data-info="privacy">Gizlilik</button><button data-info="terms">Kullanım koşulları</button></div><span>© 2026 StudyNav</span>';
   $(sel).appendChild(f);
@@ -963,46 +1102,53 @@ addEventListener("keydown",e=>{if(e.key==="Escape")$("#info").hidden=true});
 const segC=(k,opts,cur)=>`<div class="seg" data-k="${k}">${opts.map(([v,l])=>`<button data-v="${v}" class="${String(cur)===String(v)?"on":""}">${l}</button>`).join("")}</div>`;
 const srow=(t,d,c)=>`<div class="srow"><div><div class="st">${t}</div><div class="sd">${d}</div></div>${c}</div>`;
 const sbtn=(id,l,danger)=>`<button class="btn s sm ${danger?"danger":""}" id="${id}">${l}</button>`;
-function renderSettings(){
-  $("#setBody").innerHTML=`
-  <div class="scard"><h3>Görünüm</h3>
+let setSec="look";
+const SECS=[["look","Görünüm"],["study","Çalışma"],["ai","Yapay zeka"],["keys","Klavye"],["data","Veri"],["acc","Hesap"]];
+function secBody(k){
+  if(k==="look")return `
     ${srow("Tema","Koyu, açık ya da cihazın ayarını takip et.",segC("theme",[["dark","Koyu"],["light","Açık"],["system","Sistem"]],set.theme))}
     ${srow("Dil","Arayüz dili. Yapay zeka cevapları da bu dilde gelir.",segC("lang",[["tr","Türkçe"],["en","English"]],lang))}
     ${srow("Okuma yazı boyutu","Dokümanın okuyucudaki yazı büyüklüğü.",segC("rs",[["s","Küçük"],["m","Orta"],["l","Büyük"]],set.rs))}
-  </div>
-  <div class="scard"><h3>Çalışma</h3>
+    <div class="prev"><div class="cap">Önizleme</div><p>Hücre zarı, fosfolipit çift katmandan oluşur ve seçici geçirgendir.</p></div>`;
+  if(k==="study")return `
     ${srow("Günlük yeni kart limiti","Günlük tekrarda bir günde kaç yeni kart gösterilsin.",segC("newPerDay",[[5,"5"],[10,"10"],[20,"20"],[0,"Sınırsız"]],set.newPerDay))}
     ${srow("Varsayılan test soru sayısı","Testi başlatırken seçili gelen soru sayısı.",segC("quizN",[[3,"3"],[5,"5"]],set.quizN))}
     ${srow("Varsayılan test zorluğu","Testi başlatırken seçili gelen zorluk.",segC("quizD",[["all","Karışık"],["e","Kolay"],["m","Orta"],["h","Zor"]],set.quizD))}
-    ${srow("Varsayılan özet uzunluğu","Özet sekmesi bu uzunlukla açılır.",segC("sumLen",[["s","Kısa"],["m","Orta"],["l","Detaylı"]],set.sumLen))}
-  </div>
-  <div class="scard"><h3>Yapay zeka</h3>
-    ${srow("Cevap uzunluğu","Sohbet cevaplarının ayrıntı düzeyi. Yapay zeka açıkken geçerlidir.",segC("ai",[["short","Kısa"],["balanced","Dengeli"],["long","Ayrıntılı"]],set.ai))}
-  </div>
-  <div class="scard"><h3>Klavye</h3>
-    ${srow("Klavye kısayolları","← → sayfa, / ara, 1–5 sekmeler, [ menü, c soru kutusu.",segC("keys",[[true,"Etkin"],[false,"Devre dışı"]],set.keys))}
-  </div>
-  <div class="scard"><h3>Veri</h3>
+    ${srow("Varsayılan özet uzunluğu","Özet sekmesi bu uzunlukla açılır.",segC("sumLen",[["s","Kısa"],["m","Orta"],["l","Detaylı"]],set.sumLen))}`;
+  if(k==="ai")return srow("Cevap uzunluğu","Sohbet cevaplarının ayrıntı düzeyi. Yapay zeka açıkken geçerlidir.",segC("ai",[["short","Kısa"],["balanced","Dengeli"],["long","Ayrıntılı"]],set.ai));
+  if(k==="keys")return srow("Klavye kısayolları","← → sayfa, / ara, 1–5 sekmeler, [ menü, c soru kutusu.",segC("keys",[[true,"Etkin"],[false,"Devre dışı"]],set.keys));
+  if(k==="data")return `
     ${srow("Verileri dışa aktar","Ayarlar, notlar ve ilerlemeni JSON dosyası olarak indir.",sbtn("dExport","Dışa aktar"))}
     ${srow("İlerlemeyi sıfırla","Test sonuçları ve kart tekrar geçmişi silinir.",sbtn("dReset","Sıfırla",1))}
     ${srow("Notları sil","Tüm notların silinir.",sbtn("dNotes","Notları sil",1))}
-    ${srow("Yüklenen dosyaları sil","Sunucuya yüklediğin PDF, Word ve PowerPoint dosyaları silinir.",sbtn("dFiles","Dosyaları sil",1))}
-  </div>
-  <div class="scard"><h3>Hesap</h3>
-    ${srow("Misafir hesabı","Bu tarayıcıda misafir olarak kullanıyorsun.",sbtn("dOut","Çıkış yap"))}
-  </div>`;
+    ${srow("Örnek dokümanları geri getir","Sildiğin örnek dokümanlar yeniden görünür.",sbtn("dSamples","Geri getir"))}
+    ${srow("Yüklenen dosyaları sil","Sunucuya yüklediğin PDF, Word ve PowerPoint dosyaları silinir.",sbtn("dFiles","Dosyaları sil",1))}`;
+  return srow("Misafir hesabı","Bu tarayıcıda misafir olarak kullanıyorsun.",sbtn("dOut","Çıkış yap"));
+}
+function renderSettings(){
+  $("#setBody").innerHTML=`<div class="sgrid">
+    <div class="snav">${SECS.map(([k,l])=>`<button data-s="${k}" class="${k===setSec?"on":""}">${l}</button>`).join("")}<button class="sreset" id="sDef">Varsayılana dön</button></div>
+    <div class="scard">${secBody(setSec)}</div></div>`;
+  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+  $$("#setBody .snav [data-s]").forEach(b=>b.onclick=()=>{setSec=b.dataset.s;renderSettings()});
   $$("#setBody .seg").forEach(g=>g.querySelectorAll("button").forEach(b=>b.onclick=()=>changeSet(g.dataset.k,b.dataset.v)));
-  $("#dExport").onclick=exportData;
-  $("#dReset").onclick=()=>{if(!confirm(L("Test sonuçları ve kart tekrar geçmişi silinsin mi?","Delete quiz results and card review history?")))return;
-    store.answered=0;store.correct=0;store.wrong={};store.srs={};store.newDay=null;save();toast("Sıfırlandı")};
-  $("#dNotes").onclick=()=>{if(!confirm(L("Tüm notların silinsin mi?","Delete all your notes?")))return;store.notes=[];save();toast("Notlar silindi")};
-  $("#dFiles").onclick=async()=>{
+  on("#sDef",()=>{
+    Object.assign(set,DEF);saveSet();applyTheme();applyRS();
+    qc.n=set.quizN;qc.d=set.quizD;sl=set.sumLen;$$("#sumLen button").forEach(b=>b.classList.toggle("on",b.dataset.l===sl));
+    renderSettings();toast("Varsayılana döndü");
+  });
+  on("#dExport",exportData);
+  on("#dReset",()=>{if(!confirm(L("Test sonuçları ve kart tekrar geçmişi silinsin mi?","Delete quiz results and card review history?")))return;
+    store.answered=0;store.correct=0;store.wrong={};store.srs={};store.newDay=null;save();toast("Sıfırlandı")});
+  on("#dNotes",()=>{if(!confirm(L("Tüm notların silinsin mi?","Delete all your notes?")))return;store.notes=[];save();toast("Notlar silindi")});
+  on("#dFiles",async()=>{
     const real=docs.filter(d=>d.real);if(!real.length){toast("Silinecek dosya yok");return}
     if(!confirm(L("Yüklediğin tüm dosyalar sunucudan silinsin mi?","Delete all your uploaded files from the server?")))return;
     for(const d of real){try{await fetch("/api/docs/"+d.id,{method:"DELETE"})}catch{}docs.splice(docs.indexOf(d),1)}
-    if(cur.real)cur=docs[0];toast("Dosyalar silindi");
-  };
-  $("#dOut").onclick=()=>{localStorage.removeItem("sn_guest");go("landing")};
+    if(!cur||cur.real)cur=docs[0]||null;store.order=docs.map(x=>x.id);save();toast("Dosyalar silindi");
+  });
+  on("#dSamples",()=>{store.hidden=[];save();toast("Geri getirildi");setTimeout(()=>location.reload(),500)});
+  on("#dOut",()=>{localStorage.removeItem("sn_guest");go("landing")});
 }
 function changeSet(k,v){
   if(k==="lang"){setLang(v);renderSettings();toast("Kaydedildi");return}
@@ -1106,10 +1252,13 @@ const EN={
 "Yüklenen dosyaları sil":"Delete uploaded files","Sunucuya yüklediğin PDF, Word ve PowerPoint dosyaları silinir.":"Your uploaded PDF, Word and PowerPoint files will be removed from the server.","Dosyaları sil":"Delete files",
 "Misafir hesabı":"Guest account","Bu tarayıcıda misafir olarak kullanıyorsun.":"You're using StudyNav as a guest in this browser.",
 "Kaydedildi":"Saved","İndirildi":"Downloaded","Sıfırlandı":"Reset done","Notlar silindi":"Notes deleted","Dosyalar silindi":"Files deleted","Silinecek dosya yok":"No files to delete",
-"İletişim":"Contact","Gizlilik":"Privacy","Kullanım koşulları":"Terms of use","Kapat":"Close",
-"İletişim bilgileri yakında eklenecek.":"Contact details will be added soon.",
-"Notların, ilerlemen ve ayarların bu tarayıcıda saklanır. Yüklediğin dosyalar sunucuda tutulur; Ayarlar'dan silebilirsin. Yapay zeka özelliklerinde ilgili metin, cevap üretmek için Anthropic API'ye gönderilir.":"Your notes, progress and settings are stored in this browser. Uploaded files are kept on the server; you can delete them in Settings. When AI features are used, the relevant text is sent to the Anthropic API to generate answers.",
-"StudyNav şu an bir demo sürümüdür ve olduğu gibi sunulur. Yapay zeka cevapları hata içerebilir; önemli bilgileri kaynak materyalden doğrula.":"StudyNav is currently a demo and is provided as is. AI answers can contain mistakes; verify important information against the source material."
+"İletişim":"Contact","Gizlilik":"Privacy","Kullanım koşulları":"Terms of use","Kapat":"Close","İçerik yakında eklenecek.":"Content coming soon.",
+"Yeniden adlandır":"Rename","Taşı":"Move to","Seçenekler":"Options","Ad":"Name","Buraya sürükle":"Drop here",
+"Henüz doküman yok. Bir PDF, Word veya PowerPoint dosyası yükle.":"No documents yet. Upload a PDF, Word or PowerPoint file.","Önce bir doküman seç.":"Select a document first.",
+"Taşındı":"Moved","Adı değiştirildi":"Renamed","Doküman silindi":"Document deleted","Geri getirildi":"Restored",
+"Örnek dokümanları geri getir":"Restore sample documents","Sildiğin örnek dokümanlar yeniden görünür.":"Sample documents you removed will appear again.","Geri getir":"Restore",
+"Varsayılana dön":"Restore defaults","Varsayılana döndü":"Defaults restored","Önizleme":"Preview",
+"Hücre zarı, fosfolipit çift katmandan oluşur ve seçici geçirgendir.":"The cell membrane is made of a phospholipid bilayer and is selectively permeable."
 };
 const T=x=>EN[x]||x;
 const RULES=[
@@ -1173,6 +1322,7 @@ setLang(lang);
     (await (await fetch("/api/docs")).json()).forEach(d=>docs.push(norm(d)));
     if(!st.ai)toast("Sunucu bağlı, AI kapalı: .env içine ANTHROPIC_API_KEY ekle");
   }catch{ /* sunucu yok: demo modu */ }
+  applyMeta();
   go(isGuest()?"home":"landing");
 })();
 </script>
