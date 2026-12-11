@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StudyNav</title>
+<style>
+:root{
+  --primary:#4f5bd5;--primary-active:#3f49b8;--primary-soft:#eceefc;--primary-ink:#3a44a8;
+  --ink:#0e1018;--body:#383b47;--muted:#697083;--muted-soft:#9aa0b2;
+  --hairline:#e4e6ee;--canvas:#f6f7fb;--soft:#eff1f7;--card:#e9ecfc;--strong:#d6dae8;--paper:#ffffff;
+  --success:#1f9d63;--success-bg:#e6f6ee;--error:#d64545;--error-bg:#fdecec;--teal:#14a38b;--amber:#e39b2d;
+  --hl:#fff0b3;--hero-a:#1e2370;--hero-b:#4f5bd5;--glow:rgba(79,91,213,.18);--glass:rgba(246,247,251,.78);
+  --serif:"Fraunces","Playfair Display",Georgia,"Times New Roman",serif;
+  --sans:Inter,StyreneB,-apple-system,"SF Pro Text","Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+  --shadow:0 1px 2px rgba(14,16,24,.04),0 8px 28px rgba(14,16,24,.06);
+}
+[data-theme=dark]{
+  --primary:#8a94ff;--primary-active:#a8b0ff;--primary-soft:#232750;--primary-ink:#b4bbff;
+  --ink:#f4f5fa;--body:#c4c8d6;--muted:#8f95a8;--muted-soft:#656b7e;
+  --hairline:#22252f;--canvas:#0a0b10;--soft:#0f1118;--card:#1b1e3a;--strong:#313545;--paper:#12141c;
+  --success-bg:#10281b;--error-bg:#301719;--hl:#4a4217;--hero-a:#171b5c;--hero-b:#3b44b5;
+  --glow:rgba(138,148,255,.22);--glass:rgba(10,11,16,.72);--shadow:0 0 0 1px rgba(255,255,255,.02);
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font:400 16px/1.55 var(--sans);color:var(--body);background:var(--canvas);overflow:hidden;transition:background .2s}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+input,textarea,select{font:inherit;color:var(--ink)}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+[hidden]{display:none!important}
+.app{display:grid;grid-template-rows:64px 1fr;height:100vh}
+/* header */
+header{backdrop-filter:saturate(1.4) blur(14px);position:relative;z-index:5;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding:0 32px;border-bottom:1px solid var(--hairline);background:var(--glass)}
+.logo{grid-column:1;justify-self:start;display:flex;align-items:center;gap:9px;font:400 25px var(--serif);color:var(--ink);letter-spacing:-.5px;cursor:pointer}
+.logo b{color:var(--primary);font-weight:400}
+nav{grid-column:2;display:flex;gap:2px;padding:4px;border:1px solid var(--hairline);background:var(--soft);border-radius:99px}
+nav button{padding:7px 18px;border-radius:99px;font-weight:500;font-size:14px;color:var(--muted);transition:.15s}
+nav button:hover{color:var(--ink)}
+nav button.on{color:var(--ink);background:var(--paper);box-shadow:0 1px 3px rgba(0,0,0,.18),0 0 0 1px var(--hairline)}
+.hr{grid-column:3;justify-self:end;display:flex;align-items:center;gap:10px}
+.lang{display:flex;border:1px solid var(--hairline);border-radius:99px;padding:2px;background:var(--soft)}
+.lang button{font:600 12px var(--sans);letter-spacing:.5px;padding:5px 10px;border-radius:99px;color:var(--muted)}
+.lang button.on{background:var(--paper);color:var(--ink);box-shadow:0 0 0 1px var(--hairline)}
+.sp{flex:1}
+.gsearch{position:relative;width:280px}
+.gsearch input{width:100%;height:36px;border:1px solid var(--hairline);border-radius:8px;padding:0 12px 0 34px;background:var(--soft);font-size:14px}
+.gsearch svg{position:absolute;left:11px;top:10px;color:var(--muted)}
+.iconbtn{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--ink)}
+.iconbtn:hover{background:var(--card)}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;font-weight:500;font-size:13px}
+.btn{height:36px;padding:0 16px;border-radius:8px;font-weight:500;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.btn.p{background:var(--primary);color:#fff;box-shadow:0 1px 2px rgba(79,91,213,.35)}.btn.p:hover{background:var(--primary-active)}
+.btn.s{background:var(--canvas);border:1px solid var(--hairline);color:var(--ink)}.btn.s:hover{background:var(--soft)}
+.btn.sm{height:30px;padding:0 12px;font-size:13px}
+.cap{font:500 12px var(--sans);letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:11px;font-size:12px;font-weight:500;background:var(--card);color:var(--body)}
+.pill.e{background:#e0f5ef;color:#0f7a68}.pill.m{background:#fdf0d6;color:#966413}.pill.h{background:var(--error-bg);color:var(--error)}
+[data-theme=dark] .pill.e{background:#16312c;color:var(--teal)}[data-theme=dark] .pill.m{background:#3a2f1a;color:var(--amber)}
+
+/* ===== LOGIN ===== */
+#login{position:relative;overflow:auto;display:grid;place-items:center;padding:32px}
+.lcard{position:relative;width:100%;max-width:420px;background:var(--paper);border:1px solid var(--hairline);border-radius:22px;padding:36px 34px;box-shadow:0 30px 80px -30px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:12px}
+.lcard h1{font:400 34px/1.1 var(--serif);letter-spacing:-1px;color:var(--ink);margin-top:10px}
+.lsub{color:var(--muted);margin-bottom:10px}
+.or{display:flex;align-items:center;gap:12px;color:var(--muted-soft);font-size:13px;margin:6px 0}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--hairline)}
+.lin{height:46px;border:1px solid var(--hairline);border-radius:12px;padding:0 14px;background:var(--soft);font-size:15px}
+.lin:disabled,.lcard .btn:disabled{opacity:.55;cursor:not-allowed}
+.soon{font-size:11px;background:var(--card);color:var(--primary-ink);border-radius:99px;padding:2px 8px;margin-left:6px}
+.lnote{font-size:13px;color:var(--muted);text-align:center;margin-top:4px}
+.back{font-size:13px;color:var(--muted);margin-top:6px}.back:hover{color:var(--ink)}
+.umenu{position:absolute;right:0;top:42px;min-width:230px;background:var(--paper);border:1px solid var(--hairline);border-radius:12px;box-shadow:0 20px 50px -15px rgba(0,0,0,.5);padding:6px;z-index:30}
+.umenu .who{padding:10px 12px;display:flex;flex-direction:column;border-bottom:1px solid var(--hairline);margin-bottom:4px}
+.umenu .who span{font-size:12px;color:var(--muted)}
+.umenu button{width:100%;text-align:left;padding:9px 12px;border-radius:8px;font-size:14px;color:var(--ink)}.umenu button:hover{background:var(--soft)}
+button.avatar{border:0}
+.umenu button.on{color:var(--primary-ink);font-weight:600}.umenu button.on::after{content:"✓";float:right}
+/* ===== LANDING ===== */
+#landing{overflow:auto;position:relative}
+.lw{max-width:1120px;margin:0 auto;padding:0 32px}
+.aurora{position:absolute;inset:0 0 auto 0;height:720px;pointer-events:none;overflow:hidden}
+.aurora i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.9}
+.aurora i:nth-child(1){width:620px;height:620px;left:12%;top:-260px;background:var(--glow)}
+.aurora i:nth-child(2){width:520px;height:520px;right:8%;top:-200px;background:rgba(20,163,139,.14)}
+.hero{position:relative;text-align:center;padding:92px 0 56px}
+.badge{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--hairline);background:var(--paper);border-radius:99px;padding:5px 14px 5px 6px;font-size:13px;color:var(--muted);margin-bottom:28px}
+.badge b{background:var(--primary);color:#fff;border-radius:99px;padding:2px 9px;font-size:11px;font-weight:600;letter-spacing:.3px}
+.hero h1{font:400 72px/1.02 var(--serif);letter-spacing:-2.4px;color:var(--ink);max-width:900px;margin:0 auto 22px}
+.hero h1 em{font-style:italic;background:linear-gradient(100deg,var(--primary),var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:6px}
+.hero p.lead{font-size:20px;line-height:1.55;color:var(--muted);max-width:620px;margin:0 auto 34px}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn.xl{height:50px;padding:0 28px;font-size:16px;border-radius:12px}
+.btn.xl.p{box-shadow:0 8px 30px var(--glow),0 1px 2px rgba(0,0,0,.2)}
+.mock{position:relative;margin:64px auto 0;max-width:980px;border:1px solid var(--hairline);border-radius:20px;background:var(--paper);box-shadow:0 40px 100px -30px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.02);overflow:hidden;text-align:left}
+.mock .bar{display:flex;gap:7px;padding:13px 16px;border-bottom:1px solid var(--hairline);background:var(--soft)}
+.mock .bar i{width:10px;height:10px;border-radius:50%;background:var(--strong)}
+.mock .body{display:grid;grid-template-columns:1.15fr 1fr;min-height:340px}
+.mock .doc2{padding:34px 38px;border-right:1px solid var(--hairline);font-size:15px;line-height:1.8}
+.mock .doc2 h5{font:400 24px var(--serif);color:var(--ink);margin-bottom:10px;letter-spacing:-.4px}
+.mock .chat2{padding:26px;background:var(--soft);display:flex;flex-direction:column;gap:14px;justify-content:center}
+.bub{max-width:88%;padding:11px 15px;border-radius:14px;font-size:14px;line-height:1.55}
+.bub.u{align-self:flex-end;background:var(--primary);color:#fff;border-bottom-right-radius:4px}
+.bub.a{background:var(--paper);border:1px solid var(--hairline);border-bottom-left-radius:4px;color:var(--body)}
+.mock .fade{position:absolute;inset:auto 0 0 0;height:70px;background:linear-gradient(transparent,var(--canvas));pointer-events:none}
+.proof{display:flex;justify-content:center;gap:48px;flex-wrap:wrap;padding:48px 0 8px;color:var(--muted);font-size:14px}
+.proof b{display:block;font:400 34px var(--serif);color:var(--ink);letter-spacing:-.8px}
+.sect{padding:88px 0 0}
+.eyebrow{font:600 12px var(--sans);letter-spacing:2px;text-transform:uppercase;color:var(--primary);margin-bottom:14px}
+.sect h2{font:400 46px/1.08 var(--serif);letter-spacing:-1.4px;color:var(--ink);max-width:680px;margin-bottom:14px}
+.sect .sub2{color:var(--muted);font-size:18px;max-width:560px;margin-bottom:40px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.uc{background:var(--paper);border:1px solid var(--hairline);border-radius:18px;padding:26px 24px;text-align:left;transition:.2s;position:relative;overflow:hidden}
+.uc:hover{border-color:var(--primary);transform:translateY(-3px);box-shadow:0 18px 40px -18px var(--glow)}
+.uc .ico{width:42px;height:42px;border-radius:12px;background:var(--card);color:var(--primary-ink);display:grid;place-items:center;margin-bottom:18px}
+.uc h4{font:600 17px var(--sans);color:var(--ink);margin-bottom:6px;letter-spacing:-.2px}
+.uc p{font-size:14.5px;color:var(--muted);line-height:1.55}
+.step .no{font:400 54px var(--serif);color:var(--primary);opacity:.85;line-height:1;margin-bottom:14px;letter-spacing:-2px}
+.feat{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.feat .uc{padding:30px}
+.feat .uc.big{grid-column:span 2;display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center;background:linear-gradient(135deg,var(--card),var(--paper))}
+.faq{max-width:760px}
+.faq details{border-bottom:1px solid var(--hairline);padding:18px 0}
+.faq summary{cursor:pointer;font:500 17px var(--sans);color:var(--ink);list-style:none;display:flex;justify-content:space-between;gap:16px}
+.faq summary::after{content:"+";color:var(--primary);font-size:22px;line-height:1}
+.faq details[open] summary::after{content:"–"}
+.faq p{margin-top:10px;color:var(--muted);font-size:15.5px}
+.final{margin:96px 0 0;text-align:center;border-radius:28px;padding:72px 24px;background:linear-gradient(130deg,var(--hero-a),var(--hero-b));color:#fff;position:relative;overflow:hidden}
+.final h2{font:400 50px/1.05 var(--serif);letter-spacing:-1.6px;margin:0 auto 14px;max-width:700px;color:#fff}
+.final p{opacity:.8;margin-bottom:28px;font-size:18px}
+.final .btn.p{background:#fff;color:var(--hero-a);box-shadow:none}
+.lfoot{padding:40px 0 56px;display:flex;justify-content:space-between;color:var(--muted);font-size:14px}
+@media(max-width:900px){.hero h1{font-size:44px;letter-spacing:-1.4px}.g4,.g3,.feat,.feat .uc.big,.mock .body{grid-template-columns:1fr}.feat .uc.big{grid-column:auto}.sect h2,.final h2{font-size:34px}}
+
+.due{display:flex;align-items:center;justify-content:space-between;gap:20px;background:var(--card);border:1px solid var(--hairline);border-radius:16px;padding:18px 24px;margin:-14px 0 32px}
+.due .dt{font:600 18px var(--sans);color:var(--ink)}.due .dm{font-size:14px;color:var(--muted);margin-top:2px}
+/* ===== HOME ===== */
+#home{overflow:auto;padding:40px 48px 64px}
+.wrap{max-width:1100px;margin:0 auto}
+.hello{font:400 44px/1.1 var(--serif);color:var(--ink);letter-spacing:-1px;margin-bottom:6px}
+.sub{color:var(--muted);margin-bottom:28px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:32px}
+.stat{background:var(--paper);border:1px solid var(--hairline);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow)}
+.stat .v{font:600 30px var(--sans);letter-spacing:-.5px;color:var(--ink);line-height:1.1}
+.stat .l{font-size:13px;color:var(--muted);margin-top:4px}
+.cont{display:flex;align-items:center;gap:24px;background:linear-gradient(120deg,var(--hero-a),var(--hero-b));color:#fff;border-radius:18px;padding:30px 34px;margin-bottom:36px;box-shadow:var(--shadow)}
+.cont h2{font:400 26px var(--serif);margin:6px 0 4px;letter-spacing:-.3px}
+.cont p{color:rgba(255,255,255,.75);font-size:14px}
+.cont .cap{color:rgba(255,255,255,.7)}
+.cont .btn.p{background:#fff;color:var(--hero-a);box-shadow:none}.cont .btn.p:hover{background:#eceefc}
+.cont .bar{height:6px;border-radius:3px;background:rgba(255,255,255,.25);margin-top:14px;max-width:320px}
+.cont .bar i{display:block;height:100%;border-radius:3px;background:#fff}
+h3.sec{font:600 18px var(--sans);color:var(--ink);margin:0 0 14px;display:flex;justify-content:space-between;align-items:baseline}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-bottom:36px}
+.course{background:var(--paper);border:1px solid var(--hairline);border-radius:14px;padding:20px;box-shadow:var(--shadow);text-align:left;transition:transform .15s,border-color .15s}
+.course:hover{border-color:var(--primary);transform:translateY(-2px)}
+.course .dot{box-shadow:0 0 0 4px var(--soft)}
+.course .dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:8px}
+.course h4{font:500 16px var(--sans);color:var(--ink);margin-bottom:4px}
+.course .m{font-size:13px;color:var(--muted);margin-bottom:14px}
+.prog{height:6px;border-radius:3px;background:var(--card)}.prog i{display:block;height:100%;border-radius:3px;background:var(--primary)}
+.two{display:grid;grid-template-columns:1.3fr 1fr;gap:20px}
+.list{background:var(--paper);border:1px solid var(--hairline);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--hairline);width:100%;text-align:left}
+.row:last-child{border:0}.row:hover{background:var(--soft)}
+.row .t{font-weight:500;color:var(--ink);font-size:14px}.row .m{font-size:12px;color:var(--muted)}
+.row .grow{flex:1}
+.weak{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:1px solid var(--hairline);font-size:14px}
+.weak:last-child{border:0}
+.meter{width:90px;height:6px;background:var(--card);border-radius:3px}.meter i{display:block;height:100%;border-radius:3px;background:var(--error)}
+.ic{flex:none;width:30px;height:36px;border-radius:4px;background:var(--canvas);border:1px solid var(--hairline);display:grid;place-items:center;font:500 9px var(--mono);color:var(--primary)}
+
+/* ===== STUDY ===== */
+#study{display:grid;grid-template-columns:var(--sw,260px) minmax(0,1fr) 6px var(--pw,440px);min-height:0}
+.split{cursor:col-resize;background:var(--hairline);transition:background .15s}.split:hover,.split.drag{background:var(--primary)}
+#study.noside aside{display:none}#study.noside{--sw:0px}
+aside{background:var(--paper);border-right:1px solid var(--hairline);padding:18px 10px;overflow:auto}
+aside .cap{padding:0 8px 8px;display:block}
+.cgroup{margin-bottom:16px}
+.doc{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:9px 10px;border-radius:8px}
+.doc:hover{background:var(--soft)}.doc.on{background:var(--card)}.doc.on .t{color:var(--primary-ink)}
+.doc .t{font-weight:500;color:var(--ink);font-size:14px;line-height:1.3}.doc .m{font-size:12px;color:var(--muted)}
+.drop{margin:8px 8px 0;border:1.5px dashed var(--strong);border-radius:12px;padding:16px 12px;text-align:center;font-size:13px;color:var(--muted);cursor:pointer;display:block}
+.drop:hover,.drop.over{border-color:var(--primary);background:var(--card);color:var(--primary-ink)}.drop input{display:none}
+.readwrap{display:flex;flex-direction:column;min-height:0;min-width:0}
+.toolbar{display:flex;align-items:center;gap:6px;padding:8px 20px;border-bottom:1px solid var(--hairline);background:var(--paper)}
+.toolbar .ttl{font-weight:500;color:var(--ink);font-size:14px;margin-right:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toolbar input.f{height:32px;width:190px;border:1px solid var(--hairline);border-radius:8px;padding:0 10px;font-size:13px;background:var(--soft)}
+.toolbar .pg{font:13px var(--mono);color:var(--muted);min-width:56px;text-align:center}
+.toolbar .sep{width:1px;height:20px;background:var(--hairline);margin:0 6px}
+main{flex:1;overflow:auto;padding:32px 40px 120px;position:relative;background:var(--canvas)}
+.page{max-width:860px;margin:0 auto 24px;background:var(--paper);border:1px solid var(--hairline);border-radius:14px;padding:56px 68px;box-shadow:var(--shadow);font-size:17.5px;line-height:1.8;position:relative;transition:box-shadow .25s;transform-origin:top center}
+.page.hl{box-shadow:0 0 0 3px var(--primary)}
+.page h2{font:400 32px/1.2 var(--serif);color:var(--ink);margin-bottom:14px;letter-spacing:-.3px}
+.page p{margin-bottom:16px}
+.pn{position:absolute;top:14px;right:18px;font:12px var(--mono);color:var(--muted-soft)}
+mark{background:var(--hl);color:inherit;padding:1px 3px;border-radius:4px}
+mark.srch{background:#ffcf5c;color:#17181c}
+.sel{position:absolute;z-index:20;display:flex;gap:2px;background:#1f2230;border-radius:10px;padding:4px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.sel button{color:#faf9f5;font-size:13px;font-weight:500;padding:6px 10px;border-radius:7px}.sel button:hover{background:#3a3f57}
+/* panel */
+section.panel{display:flex;flex-direction:column;min-height:0;background:var(--paper)}
+.tabs{display:flex;padding:10px 12px 0;border-bottom:1px solid var(--hairline);overflow-x:auto}
+.tab{padding:8px 12px;font-weight:500;font-size:14px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tab.on{color:var(--primary-ink);border-color:var(--primary)}
+.tab .n{background:var(--primary);color:#fff;border-radius:9px;font-size:11px;padding:1px 6px;margin-left:4px}
+.view{display:none;flex:1;min-height:0;flex-direction:column}.view.on{display:flex}
+.scroll{flex:1;overflow:auto;padding:18px 16px}
+.msg{margin-bottom:18px}
+.msg.u{background:var(--primary);color:#fff;border-radius:12px;padding:10px 14px;margin-left:32px}
+.msg p{margin-bottom:8px}
+.cite{display:inline-flex;align-items:center;height:20px;padding:0 7px;margin:0 2px;border-radius:10px;background:var(--card);color:var(--primary-ink);font:500 11px var(--mono);vertical-align:1px}
+.cite:hover{background:var(--primary);color:#fff}
+.src{margin-top:8px;border-left:3px solid var(--primary);background:var(--soft);padding:8px 12px;border-radius:0 8px 8px 0;font-size:13px;color:var(--muted)}
+.acts{display:flex;gap:6px;margin-top:8px}
+.acts button{font-size:12px;color:var(--muted);padding:3px 8px;border-radius:6px}.acts button:hover{background:var(--card);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{border:1px solid var(--hairline);border-radius:9999px;padding:6px 12px;font-size:13px;background:var(--canvas);color:var(--ink)}.chip:hover{background:var(--soft)}
+.composer{padding:10px 14px 14px;border-top:1px solid var(--hairline)}
+.ctx{display:flex;gap:6px;margin-bottom:8px;font-size:12px;color:var(--muted);align-items:center}
+.ctx select{border:1px solid var(--hairline);border-radius:6px;background:var(--soft);padding:2px 6px;font-size:12px}
+.box{display:flex;gap:8px;align-items:flex-end;border:1px solid var(--hairline);border-radius:12px;padding:8px 8px 8px 14px;background:var(--paper)}
+.box:focus-within{border-color:var(--primary)}
+.box textarea{flex:1;border:0;resize:none;outline:0;max-height:120px;padding:6px 0;background:none}
+.send{width:36px;height:36px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;flex:none}.send:hover{background:var(--primary-active)}
+.dots span{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--muted-soft);margin-right:4px;animation:b 1s infinite}
+.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
+@keyframes b{50%{transform:translateY(-4px);opacity:.5}}
+.seg{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.seg button{border:1px solid var(--hairline);border-radius:8px;padding:6px 12px;font-size:13px;font-weight:500;color:var(--body)}
+.seg button.on{background:var(--card);color:var(--primary-ink);border-color:var(--primary)}
+.card{background:var(--soft);border:1px solid var(--hairline);border-radius:14px;padding:18px 20px;margin-bottom:14px}
+.card h3{font:600 17px var(--sans);color:var(--ink);margin-bottom:8px}
+.card ul{padding-left:18px}.card li{margin-bottom:6px}
+.lab{font-size:13px;font-weight:500;color:var(--ink);margin:14px 0 6px;display:block}
+.qhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.qbar{height:4px;background:var(--card);border-radius:2px;margin-bottom:16px}.qbar i{display:block;height:100%;background:var(--primary);border-radius:2px;transition:width .3s}
+.q{background:var(--paper);border:1px solid var(--hairline);border-radius:12px;padding:18px}
+.q h4{font:500 18px/1.4 var(--sans);color:var(--ink);margin:8px 0 14px}
+.opt{display:block;width:100%;text-align:left;padding:10px 12px;border:1px solid var(--hairline);border-radius:8px;margin-bottom:8px;font-size:14px;color:var(--ink)}
+.opt:hover:not(:disabled){background:var(--soft)}
+.opt.ok{border-color:var(--success);background:var(--success-bg)}.opt.no{border-color:var(--error);background:var(--error-bg)}
+.exp{margin-top:10px;font-size:13px;color:var(--muted)}
+.score{font:600 44px var(--sans);color:var(--ink);line-height:1}
+.empty{color:var(--muted);text-align:center;padding:36px 16px;font-size:14px}
+/* flashcards */
+.fc{perspective:900px;height:210px;margin-bottom:14px}
+.fc>div{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d;cursor:pointer}
+.fc.flip>div{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+.face.f{background:var(--paper);border:1px solid var(--hairline)}
+.face.f h4{font:600 24px/1.25 var(--sans);color:var(--ink)}
+.face.b{background:linear-gradient(135deg,var(--hero-a),var(--hero-b));color:#fff;transform:rotateY(180deg);font-size:16px}
+.face small{position:absolute;bottom:12px;font-size:12px;opacity:.6}
+.rate{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:4px}
+.rb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border:1px solid var(--hairline);border-radius:12px;background:var(--paper);font-size:13px;color:var(--ink)}
+.rb span{font-size:11px;color:var(--muted)}.rb:hover{border-color:var(--primary);background:var(--card)}
+.rb.again b{color:var(--error)}.rb.good b{color:var(--success)}.rb.easy b{color:var(--primary-ink)}
+.cnt{display:inline-block;min-width:18px;padding:0 6px;margin-left:4px;border-radius:9px;background:var(--primary);color:#fff;font-size:11px;line-height:18px;text-align:center}
+[data-theme=dark] .cnt{color:#0b0c14}
+.fcnav{display:flex;gap:8px;justify-content:center;align-items:center}
+.note{background:var(--soft);border:1px solid var(--hairline);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.note .q2{border-left:3px solid var(--primary);padding-left:10px;color:var(--muted);font-size:13px;margin-bottom:8px}
+.note textarea{width:100%;border:0;background:none;resize:vertical;outline:0;min-height:40px;font-size:14px}
+.note .ft{display:flex;justify-content:space-between;align-items:center;margin-top:4px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:#1f2230;color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:99}
+.toast.on{opacity:1;transform:translateX(-50%)}
+@media(max-width:1200px){#study{--sw:210px;--pw:380px}.stats{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.gsearch{width:180px}}
+@media(max-width:850px){.split{display:none}body{overflow:auto}.app{display:block;height:auto}#study{display:block}aside{border:0}section.panel{height:80vh;border:0}#home{padding:24px 16px}.gsearch{display:none}}
+[data-theme=dark] .btn.p,[data-theme=dark] .bub.u,[data-theme=dark] .msg.u,[data-theme=dark] .send,[data-theme=dark] .tab .n,[data-theme=dark] .badge b{color:#0b0c14}
+[data-theme=dark] .cont .btn.p,[data-theme=dark] .final .btn.p{color:var(--hero-a)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo" id="logo"><span>Study<b>Nav</b></span></div>
+    <nav id="mainnav" hidden>
+      <button data-go="home">Panel</button>
+      <button data-go="study">Çalışma alanı</button>
+    </nav>
+    <div class="hr">
+      <div style="position:relative">
+        <button class="iconbtn" id="langbtn" aria-label="Language" title="Language">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+        </button>
+        <div class="umenu" id="lmenu" hidden style="min-width:150px"><button data-l="tr">Türkçe</button><button data-l="en">English</button></div>
+      </div>
+      <button class="iconbtn" id="theme" aria-label="Tema değiştir" title="Tema">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+      <button class="btn p" id="hcta" data-go="login">Giriş yap</button>
+      <div style="position:relative"><button class="avatar" id="hav" hidden aria-label="Hesap">M</button>
+        <div class="umenu" id="umenu" hidden><div class="who"><b>Misafir</b><span>Verilerin bu tarayıcıda tutulur</span></div><button id="logout">Çıkış yap</button></div></div>
+    </div>
+  </header>
+
+  <!-- LOGIN -->
+  <div id="login" hidden>
+    <div class="aurora"><i></i><i></i></div>
+    <div class="lcard">
+      <div class="logo" style="font-size:30px;margin-bottom:8px;cursor:default"><span>Study<b>Nav</b></span></div>
+      <h1>Tekrar hoş geldin</h1>
+      <p class="lsub">Çalışma alanına girmek için bir yol seç.</p>
+      <button class="btn p xl" id="guest" style="width:100%">Misafir olarak devam et</button>
+      <div class="or"><span>ya da</span></div>
+      <button class="btn s xl" style="width:100%" disabled>Google ile devam et <span class="soon">Yakında</span></button>
+      <input class="lin" type="email" placeholder="E-posta" disabled aria-label="E-posta">
+      <input class="lin" type="password" placeholder="Şifre" disabled aria-label="Şifre">
+      <button class="btn s xl" style="width:100%" disabled>Giriş yap <span class="soon">Yakında</span></button>
+      <p class="lnote">Misafir olarak girersen notların ve ilerlemen yalnızca bu tarayıcıda saklanır.</p>
+      <button class="back" data-go="landing">← Tanıtım sayfasına dön</button>
+    </div>
+  </div>
+
+  <!-- LANDING -->
+  <div id="landing">
+    <div class="aurora"><i></i><i></i></div>
+    <div class="lw">
+      <div class="hero">
+        <div class="badge"><b>YENİ</b> Her cevapta kaynak sayfa gösterilir</div>
+        <h1>Notların artık seninle <em>konuşur.</em></h1>
+        <p class="lead">PDF'lerini ve ders notlarını yükle. Sor, özet çıkar, kaynak göstererek test çöz. Sınava hazırlanmanın en düzenli yolu.</p>
+        <div class="cta">
+          <button class="btn p xl" data-go="login">Ücretsiz başla</button>
+          <button class="btn s xl" data-go="login">Misafir olarak dene</button>
+        </div>
+        <div class="mock">
+          <div class="bar"><i></i><i></i><i></i></div>
+          <div class="body">
+            <div class="doc2"><h5>Mitokondri</h5><p>Mitokondri hücrenin enerji santralidir. <mark>Oksidatif fosforilasyon</mark> iç zarda gerçekleşir ve çoğu ATP burada üretilir.</p><p style="margin-top:10px">Kendi DNA'sına sahiptir; bu, endosimbiyoz teorisinin temel kanıtlarından biridir.</p></div>
+            <div class="chat2">
+              <div class="bub u">ATP nerede üretilir?</div>
+              <div class="bub a">ATP'nin büyük kısmı mitokondrinin iç zarında, oksidatif fosforilasyonla üretilir. <span class="cite">s.3</span></div>
+              <div class="bub u">Bununla 3 soru sor</div>
+              <div class="bub a">Hazır. İlk soru: Endosimbiyoz teorisini destekleyen özellik hangisidir?</div>
+            </div>
+          </div>
+          <div class="fade"></div>
+        </div>
+      </div>
+
+      <div class="proof">
+        <div><b>PDF → Test</b>tek tıkla</div>
+        <div><b>Kaynaklı</b>her cevap</div>
+        <div><b>3 seviye</b>özet uzunluğu</div>
+        <div><b>5 araç</b>tek çalışma alanı</div>
+      </div>
+
+      <div class="sect">
+        <div class="eyebrow">Kullanım alanları</div>
+        <h2>Ders çalışmanın her anı için.</h2>
+        <p class="sub2">Materyalini yükle, ne yapmak istediğini seç.</p>
+        <div class="g4">
+          <button class="uc" data-go="login"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></div><h4>Tüm PDF'i öğret</h4><p>Ders notunu sayfa sayfa özetletip kavramlarını çıkart.</p></button>
+          <button class="uc" data-go="login"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><h4>Soru sor</h4><p>Takıldığın yeri sor; cevabın kaynak alıntısıyla gelir.</p></button>
+          <button class="uc" data-go="login"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><h4>Sınava hazırlan</h4><p>Zorluk seviyeli testler çöz, yanlışlarını tekrar et.</p></button>
+          <button class="uc" data-go="login"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg></div><h4>Kart çıkar</h4><p>Önemli kavramlardan otomatik flashcard seti oluştur.</p></button>
+        </div>
+      </div>
+
+      <div class="sect">
+        <div class="eyebrow">Nasıl çalışır</div>
+        <h2>Üç adımda hazırsın.</h2>
+        <p class="sub2">Kurulum yok, karmaşık ayar yok.</p>
+        <div class="g3">
+          <div class="uc step"><div class="no">01</div><h4>Yükle</h4><p>PDF'ini sürükle bırak. Metin sayfa sayfa çıkarılır.</p></div>
+          <div class="uc step"><div class="no">02</div><h4>Çalış</h4><p>Sor, özetlet, kart ve test üret. Her çıktı kaynak sayfaya bağlıdır.</p></div>
+          <div class="uc step"><div class="no">03</div><h4>Pekiştir</h4><p>Zayıf konuların panelde görünür, tekrar listen hazır olur.</p></div>
+        </div>
+      </div>
+
+      <div class="sect">
+        <div class="eyebrow">Özellikler</div>
+        <h2>Uydurma yok. Sadece senin notların.</h2>
+        <p class="sub2">Cevaplar yalnızca yüklediğin materyale dayanır.</p>
+        <div class="feat">
+          <div class="uc big"><div><h4 style="font-size:22px">Kaynak göstererek cevap</h4><p style="font-size:16px">Her cevabın yanında sayfa etiketi ve doğrudan alıntı bulunur. Etikete tıkla, doküman o sayfaya gider.</p></div><div class="chat2" style="background:transparent;padding:0"><div class="bub a">Difüzyon enerji harcamadan gerçekleşir. <span class="cite">s.2</span></div></div></div>
+          <div class="uc"><h4>Ayarlanabilir testler</h4><p>Soru sayısı ve zorluk seç. Yanlışlarını tek tuşla yeniden çöz.</p></div>
+          <div class="uc"><h4>Seçip not al</h4><p>Okurken metni seç; tek tıkla sor, not al ya da karta çevir.</p></div>
+        </div>
+      </div>
+
+      <div class="sect">
+        <div class="eyebrow">SSS</div>
+        <h2>Sık sorulanlar</h2>
+        <div class="faq" style="margin-top:28px">
+          <details><summary>Cevaplar nereden geliyor?</summary><p>Yalnızca yüklediğin PDF'lerden. Dokümanda olmayan bir şey sorarsan bunu açıkça söyler.</p></details>
+          <details><summary>Taranmış PDF'lerde çalışır mı?</summary><p>Şu an metin içeren PDF'ler destekleniyor. Görsel taramalar için OCR henüz yok.</p></details>
+          <details><summary>Verilerim nerede tutuluyor?</summary><p>Notların ve ilerlemen yerel olarak tutulur. Yapay zeka istekleri yalnızca ilgili metni gönderir.</p></details>
+        </div>
+      </div>
+
+      <div class="final">
+        <h2>Bir sonraki sınavına daha hazır gir.</h2>
+        <p>İlk PDF'ini yükle, birkaç dakikada çalışmaya başla.</p>
+        <button class="btn p xl" data-go="login">Hemen başla</button>
+      </div>
+      <div class="lfoot"><span>© StudyNav</span><span>Akıllı çalışma alanı</span></div>
+    </div>
+  </div>
+
+  <!-- HOME -->
+  <div id="home" hidden>
+    <div class="wrap">
+      <div class="hello" id="hello">Tekrar hoş geldin</div>
+      <p class="sub">Bugün çalışmaya devam etmek için her şey hazır.</p>
+
+      <div class="stats" id="stats"></div>
+
+      <div class="cont">
+        <div style="flex:1">
+          <div class="cap">Kaldığın yerden devam et</div>
+          <h2 id="contT"></h2>
+          <p id="contM"></p>
+          <div class="bar"><i id="contB"></i></div>
+        </div>
+        <button class="btn p" id="contGo">Devam et</button>
+      </div>
+
+      <div class="due" id="dueBox" hidden><div><div class="dt" id="dueT"></div><div class="dm">Aralıklı tekrar: bildiklerin seyrekleşir, bilemediklerin sık gelir.</div></div><button class="btn p" id="dueGo">Tekrara başla</button></div>
+
+      <h3 class="sec">Derslerim</h3>
+      <div class="grid" id="courses"></div>
+
+      <div class="two">
+        <div>
+          <h3 class="sec">Son materyaller</h3>
+          <div class="list" id="recent"></div>
+        </div>
+        <div>
+          <h3 class="sec">Tekrar etmen gereken konular</h3>
+          <div class="list" id="weak"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STUDY -->
+  <div id="study" hidden>
+    <aside>
+      <div id="docs"></div>
+      <label class="drop" id="drop"><input type="file" id="file" accept=".pdf,.docx,.pptx,application/pdf" multiple>PDF, Word veya PowerPoint yükle<br>veya buraya sürükle</label>
+    </aside>
+
+    <div class="readwrap">
+      <div class="toolbar">
+        <button class="iconbtn" id="side" aria-label="Menüyü aç/kapat" title="Menü ( [ )"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button>
+        <span class="ttl" id="dtitle"></span>
+        <input class="f" id="find" placeholder="Dokümanda ara…" aria-label="Dokümanda ara">
+        <span class="sep"></span>
+        <button class="iconbtn" id="prev" aria-label="Önceki sayfa">‹</button>
+        <span class="pg" id="pgind"></span>
+        <button class="iconbtn" id="next" aria-label="Sonraki sayfa">›</button>
+        <span class="sep"></span>
+        <button class="iconbtn" id="zo" aria-label="Uzaklaştır">−</button>
+        <span class="pg" id="zl" style="min-width:44px">100%</span>
+        <button class="iconbtn" id="zi" aria-label="Yakınlaştır">+</button>
+      </div>
+      <main id="reader"></main>
+    </div>
+
+    <div class="split" id="split" title="Sürükleyerek boyutlandır"></div>
+    <section class="panel">
+      <div class="tabs" role="tablist">
+        <button class="tab on" data-v="chat" title="1">Sor</button>
+        <button class="tab" data-v="sum">Özet</button>
+        <button class="tab" data-v="quiz">Test</button>
+        <button class="tab" data-v="cards">Kartlar</button>
+        <button class="tab" data-v="notes">Notlar<span class="n" id="nc" hidden>0</span></button>
+      </div>
+
+      <div class="view on" id="v-chat">
+        <div class="scroll" id="log"></div>
+        <div class="composer">
+          <div class="ctx">Kapsam:
+            <select id="scope"><option value="doc">Bu doküman</option><option value="course">Tüm ders</option><option value="page">Görünen sayfa</option></select>
+          </div>
+          <div class="box">
+            <textarea id="q" rows="1" placeholder="Bu doküman hakkında bir soru sor…"></textarea>
+            <button class="send" id="send" aria-label="Gönder"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="view" id="v-sum"><div class="scroll">
+        <div class="seg" id="sumLen"><button data-l="s">Kısa</button><button data-l="m" class="on">Orta</button><button data-l="l">Detaylı</button></div>
+        <div id="sumBody"></div>
+      </div></div>
+
+      <div class="view" id="v-quiz"><div class="scroll" id="quizArea"></div></div>
+
+      <div class="view" id="v-cards"><div class="scroll" id="cardsArea"></div></div>
+
+      <div class="view" id="v-notes"><div class="scroll" id="notesArea"></div></div>
+    </section>
+  </div>
+</div>
+<div class="sel" id="sel" hidden><button id="selAsk">Sor</button><button id="selNote">Not al</button><button id="selCard">Kart yap</button></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =============== VERİ (örnek) — backend bağlanınca API'den gelecek =============== */
+const courses=[
+  {id:"bio",name:"Hücre Biyolojisi",color:"#5db8a6",code:"BIO201"},
+  {id:"eco",name:"Mikroekonomi",color:"#e8a55a",code:"ECO101"},
+  {id:"alg",name:"Algoritmalar",color:"#cc785c",code:"CS240"}
+];
+const docs=[
+ {id:1,course:"bio",name:"Hafta 3 – Hücre Zarı ve Organeller",pages:[
+  {t:"Hücre zarı",p:["Hücre zarı, fosfolipit çift katmandan oluşur ve seçici geçirgendir. Hidrofobik kuyruklar içe, hidrofilik başlar dışa bakar.","<mark>Akışkan mozaik modeli</mark>, proteinlerin lipit tabaka içinde serbestçe hareket edebildiğini söyler."]},
+  {t:"Madde taşınması",p:["<mark>Difüzyon</mark>, maddelerin yoğun ortamdan seyrek ortama enerji harcanmadan geçişidir.","Aktif taşımada madde derişim farkına karşı taşınır ve <mark>ATP</mark> harcanır. Sodyum-potasyum pompası klasik örnektir."]},
+  {t:"Mitokondri",p:["Mitokondri hücrenin enerji santralidir. <mark>Oksidatif fosforilasyon</mark> iç zarda gerçekleşir ve çoğu ATP burada üretilir.","Kendi DNA'sına sahiptir; bu, endosimbiyoz teorisinin temel kanıtlarından biridir."]},
+  {t:"Çekirdek",p:["Çekirdek kalıtım materyalini barındırır ve çift zarlı bir yapıyla çevrilidir.","Çekirdek zarındaki gözenekler RNA ve proteinlerin sitoplazma ile alışverişini sağlar."]}],
+  done:2,
+  sum:{s:"Hücre zarı seçici geçirgendir. Mitokondri ATP üretir, çekirdek DNA'yı korur.",
+   m:["Zar fosfolipit çift katmandır; proteinler akışkan mozaik modeline göre hareket eder.","Difüzyon enerjisiz, aktif taşıma ATP'li taşımadır.","Mitokondri iç zarında oksidatif fosforilasyonla ATP üretir; kendi DNA'sı vardır.","Çekirdek çift zarlıdır, gözenekler RNA/protein geçişini sağlar."],
+   l:["<b>Zar yapısı:</b> hidrofobik kuyruklar içe, hidrofilik başlar dışa bakar [1]","<b>Akışkan mozaik:</b> proteinler lipit tabakada serbestçe hareket eder [1]","<b>Difüzyon:</b> yoğundan seyrek ortama, enerjisiz [2]","<b>Aktif taşıma:</b> derişim farkına karşı, ATP harcar; Na-K pompası [2]","<b>Mitokondri:</b> oksidatif fosforilasyon iç zarda [3]","<b>Endosimbiyoz:</b> mitokondrinin kendi DNA'sı kanıttır [3]","<b>Çekirdek:</b> çift zar, gözenekler RNA/protein alışverişi [4]"]},
+  qa:[{k:/zar|membran|fosfolipit|mozaik/i,a:"Hücre zarı fosfolipit çift katmandır ve seçici geçirgendir. Proteinler lipit tabakada hareket edebilir; buna akışkan mozaik modeli denir.",c:[1],s:"Hücre zarı, fosfolipit çift katmandan oluşur ve seçici geçirgendir."},
+      {k:/difüz|taşı|pompa|aktif/i,a:"Difüzyon enerji harcamadan yoğundan seyrek ortama geçiştir. Aktif taşıma derişim farkına karşı yapılır ve ATP harcar.",c:[2],s:"Aktif taşımada madde derişim farkına karşı taşınır ve ATP harcanır."},
+      {k:/mito|enerji|atp|fosforil/i,a:"Mitokondri hücrenin enerji santralidir. ATP'nin büyük kısmı iç zarda oksidatif fosforilasyonla üretilir. Kendi DNA'sı vardır.",c:[3],s:"Oksidatif fosforilasyon iç zarda gerçekleşir ve çoğu ATP burada üretilir."},
+      {k:/çekirdek|dna|gözenek|rna/i,a:"Çekirdek kalıtım materyalini barındırır, çift zarla çevrilidir. Gözenekler RNA ve protein geçişini sağlar.",c:[4],s:"Çekirdek zarındaki gözenekler RNA ve proteinlerin alışverişini sağlar."}],
+  quiz:[{q:"Akışkan mozaik modeli neyi açıklar?",o:["Proteinlerin lipit tabakada hareket edebildiğini","Çekirdeğin çift zarlı olduğunu","ATP'nin nerede üretildiğini","Difüzyonun enerji gerektirdiğini"],a:0,p:1,d:"e",e:"Proteinler lipit tabaka içinde serbestçe hareket edebilir."},
+   {q:"Fosfolipitlerin hidrofobik kuyrukları nereye bakar?",o:["Dışa","Çekirdeğe","İçe","Mitokondriye"],a:2,p:1,d:"e",e:"Hidrofobik kuyruklar içe, hidrofilik başlar dışa bakar."},
+   {q:"Aktif taşımayı difüzyondan ayıran özellik nedir?",o:["Derişim farkı yönünde olması","ATP harcaması","Zar gerektirmemesi","Sadece çekirdekte olması"],a:1,p:2,d:"m",e:"Aktif taşıma derişim farkına karşı yapılır ve ATP harcar."},
+   {q:"Çekirdek zarındaki gözenekler ne işe yarar?",o:["Enerji üretir","RNA ve protein alışverişini sağlar","Lipitleri sentezler","Zarı seçici geçirgen yapar"],a:1,p:4,d:"m",e:"Gözenekler sitoplazma ile RNA/protein alışverişini sağlar."},
+   {q:"Endosimbiyoz teorisini destekleyen mitokondri özelliği hangisidir?",o:["Çift zarlı olması","Kendi DNA'sına sahip olması","ATP üretmesi","İç zarının kıvrımlı olması"],a:1,p:3,d:"h",e:"Mitokondrinin kendi DNA'sı olması, bağımsız bir prokaryottan türediğini gösterir."}],
+  cards:[["Akışkan mozaik modeli","Proteinlerin fosfolipit tabakada serbestçe hareket ettiğini söyleyen zar modeli. (s.1)"],["Difüzyon","Maddenin yoğundan seyrek ortama enerji harcamadan geçişi. (s.2)"],["Aktif taşıma","Derişim farkına karşı, ATP harcanarak yapılan taşıma. (s.2)"],["Oksidatif fosforilasyon","Mitokondri iç zarında gerçekleşen, çoğu ATP'yi üreten süreç. (s.3)"],["Endosimbiyoz teorisi","Mitokondrinin bağımsız bir prokaryottan türediğini savunur. (s.3)"],["Çekirdek gözenekleri","RNA ve proteinlerin çekirdek–sitoplazma geçişini sağlar. (s.4)"]]},
+ {id:2,course:"eco",name:"Arz ve Talep – Ders Notları",pages:[
+  {t:"Talep yasası",p:["Diğer şeyler sabitken fiyat arttıkça talep edilen miktar azalır. Buna <mark>talep yasası</mark> denir.","Talep eğrisi negatif eğimlidir."]},
+  {t:"Arz yasası",p:["Fiyat arttıkça arz edilen miktar artar; arz eğrisi pozitif eğimlidir.","<mark>Piyasa dengesi</mark>, arz ve talebin kesiştiği noktada oluşur."]},
+  {t:"Esneklik",p:["<mark>Fiyat esnekliği</mark>, talep edilen miktarın fiyattaki değişime duyarlılığını ölçer.","Esneklik 1'den büyükse talep esnek, küçükse esnek değildir."]}],
+  done:1,
+  sum:{s:"Talep fiyatla ters, arz düz yönlü hareket eder; denge kesişimde oluşur.",m:["Talep yasası: fiyat↑ → miktar↓.","Arz yasası: fiyat↑ → miktar↑.","Denge arz ve talebin kesiştiği noktadır.","Esneklik duyarlılığı ölçer; >1 esnek talep."],l:["<b>Talep yasası</b> [1]","<b>Arz yasası</b> [2]","<b>Piyasa dengesi</b> [2]","<b>Fiyat esnekliği</b> [3]"]},
+  qa:[{k:/talep|fiyat/i,a:"Talep yasasına göre diğer şeyler sabitken fiyat arttıkça talep edilen miktar azalır.",c:[1],s:"Fiyat arttıkça talep edilen miktar azalır."},{k:/denge|arz/i,a:"Piyasa dengesi arz ve talep eğrilerinin kesiştiği noktada oluşur.",c:[2],s:"Piyasa dengesi, arz ve talebin kesiştiği noktada oluşur."},{k:/esnek/i,a:"Fiyat esnekliği talebin fiyat değişimine duyarlılığını ölçer; 1'den büyükse talep esnektir.",c:[3],s:"Esneklik 1'den büyükse talep esnek."}],
+  quiz:[{q:"Talep yasasına göre fiyat artarsa ne olur?",o:["Talep edilen miktar artar","Talep edilen miktar azalır","Arz azalır","Denge bozulmaz"],a:1,p:1,d:"e",e:"Fiyat arttıkça talep edilen miktar azalır."},{q:"Piyasa dengesi nerede oluşur?",o:["Talep eğrisinin başlangıcında","Arz ve talebin kesiştiği noktada","Fiyat sıfır olduğunda","Esneklik 1 olduğunda"],a:1,p:2,d:"m",e:"Denge arz ve talebin kesiştiği noktadadır."},{q:"Esneklik 1,8 ise talep için ne söylenebilir?",o:["Esnek değil","Birim esnek","Esnek","Tam esnek değil"],a:2,p:3,d:"h",e:"1'den büyük esneklik, talebin esnek olduğunu gösterir."}],
+  cards:[["Talep yasası","Fiyat arttıkça talep edilen miktar azalır. (s.1)"],["Piyasa dengesi","Arz ve talebin kesiştiği nokta. (s.2)"],["Fiyat esnekliği","Talebin fiyata duyarlılığı; >1 ise esnek. (s.3)"]]},
+ {id:3,course:"alg",name:"Sıralama Algoritmaları",pages:[
+  {t:"Karmaşıklık",p:["<mark>Big-O</mark> gösterimi, en kötü durumda büyüme hızını ifade eder.","Birleştirme sıralaması O(n log n) zamanda çalışır."]},
+  {t:"Hızlı sıralama",p:["<mark>Quicksort</mark> pivot seçip diziyi böler. Ortalama O(n log n), en kötü O(n²) olur.","Pivot seçimi performansı doğrudan etkiler."]}],
+  done:0,
+  sum:{s:"Big-O büyüme hızını verir; quicksort ortalamada hızlıdır, en kötüde yavaştır.",m:["Big-O en kötü durum büyüme hızıdır.","Merge sort O(n log n).","Quicksort ortalama O(n log n), en kötü O(n²)."],l:["<b>Big-O</b> [1]","<b>Merge sort</b> [1]","<b>Quicksort</b> [2]"]},
+  qa:[{k:/big|karmaş|merge|birleştir/i,a:"Big-O en kötü durumda büyüme hızını gösterir. Birleştirme sıralaması O(n log n) çalışır.",c:[1],s:"Big-O gösterimi, en kötü durumda büyüme hızını ifade eder."},{k:/quick|hızlı|pivot/i,a:"Quicksort pivot seçerek diziyi böler; ortalama O(n log n), en kötü durum O(n²).",c:[2],s:"Ortalama O(n log n), en kötü O(n²) olur."}],
+  quiz:[{q:"Quicksort'un en kötü durum karmaşıklığı nedir?",o:["O(n)","O(n log n)","O(n²)","O(log n)"],a:2,p:2,d:"m",e:"Kötü pivot seçiminde O(n²) olur."},{q:"Merge sort hangi sürede çalışır?",o:["O(n²)","O(n log n)","O(n)","O(1)"],a:1,p:1,d:"e",e:"Birleştirme sıralaması O(n log n)."}],
+  cards:[["Big-O","En kötü durumda büyüme hızı gösterimi. (s.1)"],["Quicksort","Pivotla bölen sıralama; ort. O(n log n), en kötü O(n²). (s.2)"]]}
+];
+docs[0].chips=["Hücre zarı nedir?","Aktif taşıma nasıl çalışır?","Mitokondri ne yapar?"];
+docs[1].chips=["Talep yasası nedir?","Piyasa dengesi nasıl oluşur?"];
+docs[2].chips=["Quicksort nasıl çalışır?","Big-O nedir?"];
+const store=JSON.parse(localStorage.getItem("sn")||'{"notes":[],"answered":0,"correct":0,"streak":4,"wrong":{}}');
+store.srs=store.srs||{};
+const save=()=>localStorage.setItem("sn",JSON.stringify(store));
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+let cur=docs[0],zoom=1,curPage=1;
+const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const cites=a=>a.map(n=>`<button class="cite" data-p="${n}">s.${n}</button>`).join("");
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(t._);t._=setTimeout(()=>t.classList.remove("on"),1800)}
+
+/* =============== NAV =============== */
+const isGuest=()=>localStorage.getItem("sn_guest")==="1";
+function go(v){
+  if((v==="home"||v==="study")&&!isGuest())v="login";
+  if(v==="login"&&isGuest())v="home";
+  if(v==="landing")document.querySelector("#landing").scrollTop=0;
+  $("#login").hidden=v!=="login";$("#landing").hidden=v!=="landing";$("#home").hidden=v!=="home";$("#study").hidden=v!=="study";
+  $$("nav button").forEach(b=>b.classList.toggle("on",b.dataset.go===v));
+  const app=v==="home"||v==="study";$("#hcta").hidden=app||v==="login";$("#hav").hidden=!app;$("#mainnav").hidden=!app;$("#umenu").hidden=true;
+  if(v==="study")renderStudy();else renderHome();
+}
+$$("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
+$("#logo").onclick=()=>go(isGuest()?"home":"landing");
+$("#guest").onclick=()=>{localStorage.setItem("sn_guest","1");go("home")};
+$("#hav").onclick=e=>{e.stopPropagation();$("#lmenu").hidden=true;$("#umenu").hidden=!$("#umenu").hidden};
+document.addEventListener("click",()=>{$("#umenu").hidden=true;$("#lmenu").hidden=true});
+$("#logout").onclick=()=>{localStorage.removeItem("sn_guest");go("landing")};
+$("#theme").onclick=()=>{const d=document.documentElement;const n=d.dataset.theme==="dark"?"light":"dark";n==="dark"?d.dataset.theme="dark":d.removeAttribute("data-theme");localStorage.setItem("th",n)};
+const th0=localStorage.getItem("th");if(th0===null||th0==="dark")document.documentElement.dataset.theme="dark";
+function open(id){cur=docs.find(d=>d.id==id);go("study")}
+
+/* =============== HOME =============== */
+function renderHome(){
+  const h=new Date().getHours();
+  $("#hello").textContent=(h<12?"Günaydın":h<18?"İyi günler":"İyi akşamlar")+", Misafir";
+  const acc=store.answered?Math.round(store.correct/store.answered*100):0;
+  $("#stats").innerHTML=[[store.streak+" gün","Çalışma serisi"],[docs.length,"Yüklü materyal"],[store.answered,"Çözülen soru"],[store.answered?acc+"%":"—","Doğruluk oranı"]]
+    .map(([v,l])=>`<div class="stat"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+  const last=docs.find(d=>d.done>0&&d.done<d.pages.length)||docs[0];
+  $("#contT").textContent=last.name;
+  $("#contM").textContent=`${courses.find(c=>c.id===last.course).name} · ${last.done}/${last.pages.length} sayfa okundu`;
+  $("#contB").style.width=(last.done/last.pages.length*100)+"%";
+  $("#contGo").onclick=()=>open(last.id);
+  const nd=dueList().length;$("#dueBox").hidden=!nd;
+  $("#dueT").textContent=nd+" kart tekrar zamanı";
+  $("#dueGo").onclick=()=>{const first=docs.find(d=>dueList(d).length)||cur;cur=first;go("study");tab("cards");startReview()};
+  $("#courses").innerHTML=courses.map(c=>{
+    const ds=docs.filter(d=>d.course===c.id),tot=ds.reduce((a,d)=>a+d.pages.length,0),dn=ds.reduce((a,d)=>a+d.done,0);
+    const pc=tot?Math.round(dn/tot*100):0;
+    return `<button class="course" data-c="${c.id}"><h4><span class="dot" style="background:${c.color}"></span>${c.name}</h4><div class="m">${c.code} · ${ds.length} materyal · %${pc} tamamlandı</div><div class="prog"><i style="width:${pc}%;background:${c.color}"></i></div></button>`}).join("");
+  $$(".course").forEach(b=>b.onclick=()=>{const d=docs.find(x=>x.course===b.dataset.c);if(d)open(d.id)});
+  $("#recent").innerHTML=docs.map(d=>`<button class="row" data-id="${d.id}"><span class="ic">PDF</span><span class="grow"><div class="t">${d.name}</div><div class="m">${courses.find(c=>c.id===d.course).name} · ${d.pages.length} sayfa</div></span><span class="pill">${d.quiz.length} soru</span></button>`).join("");
+  $$("#recent .row").forEach(b=>b.onclick=()=>open(b.dataset.id));
+  const wk=Object.entries(store.wrong).sort((a,b)=>b[1]-a[1]).slice(0,4);
+  $("#weak").innerHTML=wk.length?wk.map(([k,v])=>`<div class="weak"><span>${esc(k)}</span><span class="meter"><i style="width:${Math.min(100,v*34)}%"></i></span></div>`).join(""):`<div class="empty">Henüz yanlış yaptığın soru yok. Bir test çözdüğünde zayıf konuların burada görünür.</div>`;
+}
+
+/* =============== STUDY =============== */
+function renderStudy(){
+  $("#docs").innerHTML=courses.map(c=>{const ds=docs.filter(d=>d.course===c.id);if(!ds.length)return"";
+    return `<div class="cgroup"><span class="cap">${c.name}</span>${ds.map(d=>`<button class="doc ${d===cur?'on':''}" data-id="${d.id}"><span class="ic">PDF</span><span><div class="t">${d.name}</div><div class="m">${d.pages.length} sayfa</div></span></button>`).join("")}</div>`}).join("");
+  $$(".doc").forEach(b=>b.onclick=()=>{cur=docs.find(d=>d.id==b.dataset.id);curPage=1;cmode="study";ci=0;renderStudy()});
+  $("#dtitle").textContent=cur.name;
+  renderReader();resetChat();if(!cur.real)renderSum();else $("#sumBody").innerHTML=`<div class="empty">Özet için bir uzunluk seç.</div>`;renderQuizSetup();renderCards();renderNotes();
+}
+function renderReader(){
+  $("#reader").innerHTML=cur.pages.map((pg,i)=>`<article class="page" id="pg${i+1}" data-n="${i+1}" style="zoom:${zoom}"><span class="pn">s. ${i+1}</span><h2>${pg.t}</h2>${pg.p.map(x=>`<p>${x}</p>`).join("")}</article>`).join("");
+  $("#zl").textContent=Math.round(zoom*100)+"%";updPg();
+}
+function updPg(){$("#pgind").textContent=`${curPage} / ${cur.pages.length}`}
+function goto(n){
+  n=Math.max(1,Math.min(cur.pages.length,n));curPage=n;updPg();
+  const el=$("#pg"+n);el.scrollIntoView({behavior:"smooth",block:"start"});
+  el.classList.add("hl");setTimeout(()=>el.classList.remove("hl"),1600);
+}
+$("#prev").onclick=()=>goto(curPage-1);$("#next").onclick=()=>goto(curPage+1);
+$("#zi").onclick=()=>{zoom=Math.min(1.5,zoom+.1);renderReader()};$("#zo").onclick=()=>{zoom=Math.max(.7,zoom-.1);renderReader()};
+$("#reader").addEventListener("scroll",()=>{
+  const r=$("#reader").getBoundingClientRect();let best=1;
+  $$(".page").forEach(p=>{if(p.getBoundingClientRect().top<r.top+r.height/3)best=+p.dataset.n});
+  if(best!==curPage){curPage=best;updPg()}
+});
+document.addEventListener("click",e=>{const c=e.target.closest(".cite");if(c)goto(+c.dataset.p)});
+/* doküman içi arama */
+$("#find").oninput=e=>{
+  const q=e.target.value.trim();
+  $$(".page p").forEach((p,i)=>{
+    const [d,pi]=[cur,p.closest(".page").dataset.n-1];const idx=[...p.parentNode.querySelectorAll("p")].indexOf(p);
+    let h=d.pages[pi].p[idx];
+    if(q.length>1)h=h.replace(new RegExp("("+q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")(?![^<]*>)","gi"),'<mark class="srch">$1</mark>');
+    p.innerHTML=h;
+  });
+  const f=$(".srch");if(f)f.scrollIntoView({block:"center"});
+};
+/* seçim menüsü */
+let selTxt="",selPg=1;
+$("#reader").addEventListener("mouseup",()=>setTimeout(()=>{
+  const s=getSelection(),t=s.toString().trim();
+  if(t.length<3){$("#sel").hidden=true;return}
+  const r=s.getRangeAt(0).getBoundingClientRect();selTxt=t;
+  selPg=+(s.anchorNode.parentElement.closest(".page")||{dataset:{n:1}}).dataset.n;
+  const m=$("#sel");m.hidden=false;m.style.left=Math.max(8,r.left+r.width/2-80)+"px";m.style.top=(r.top-48+scrollY)+"px";m.style.position="fixed";m.style.top=Math.max(70,r.top-48)+"px";
+},10));
+document.addEventListener("mousedown",e=>{if(!e.target.closest("#sel"))$("#sel").hidden=true});
+$("#selAsk").onclick=()=>{tab("chat");$("#q").value=`${lang==="en"?"Explain this":"Şunu açıkla"}: "${selTxt}"`;$("#sel").hidden=true;ask()};
+$("#selNote").onclick=()=>{addNote(selTxt,selPg);$("#sel").hidden=true;toast("Not eklendi")};
+$("#selCard").onclick=()=>{cur.cards.push([selTxt.slice(0,60),`Kaynak metin (s.${selPg}): ${selTxt}`]);$("#sel").hidden=true;renderCards();toast("Kart eklendi")};
+
+/* panel ayırıcı + menü + kısayollar */
+(()=>{
+  const st=$("#study"),sp=$("#split");
+  const w=localStorage.getItem("pw");if(w)st.style.setProperty("--pw",w+"px");
+  sp.onmousedown=e=>{
+    e.preventDefault();sp.classList.add("drag");document.body.style.userSelect="none";
+    const mv=ev=>{const v=Math.max(340,Math.min(760,innerWidth-ev.clientX));st.style.setProperty("--pw",v+"px");localStorage.setItem("pw",v)};
+    const up=()=>{sp.classList.remove("drag");document.body.style.userSelect="";removeEventListener("mousemove",mv);removeEventListener("mouseup",up)};
+    addEventListener("mousemove",mv);addEventListener("mouseup",up);
+  };
+  $("#side").onclick=()=>st.classList.toggle("noside");
+  addEventListener("keydown",e=>{
+    if($("#study").hidden)return;
+    const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+    if(e.key==="/"&&!typing){e.preventDefault();$("#find").focus()}
+    if(typing)return;
+    if(e.key==="ArrowRight"||e.key==="j")goto(curPage+1);
+    if(e.key==="ArrowLeft"||e.key==="k")goto(curPage-1);
+    if(e.key==="[")st.classList.toggle("noside");
+    const m={1:"chat",2:"sum",3:"quiz",4:"cards",5:"notes"}[e.key];if(m)tab(m);
+    if(e.key==="c"){tab("chat");$("#q").focus();e.preventDefault()}
+  });
+})();
+
+/* sekmeler */
+function tab(v){$$(".tab").forEach(x=>x.classList.toggle("on",x.dataset.v===v));$$(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v))}
+$$(".tab").forEach(t=>t.onclick=()=>tab(t.dataset.v));
+
+/* ---- Sor ---- */
+function resetChat(){
+  $("#log").innerHTML=`<div class="msg"><p>Merhaba, <b>${cur.name}</b> dokümanını okudum. Yanıtlarımda kaynak sayfayı ve ilgili alıntıyı göstereceğim.</p>
+   <div class="chips">${(cur.chips||[]).map(x=>`<button class="chip">${x}</button>`).join("")}<button class="chip">Bu dokümanın ana fikri ne?</button></div></div>`;
+  $$("#log .chip").forEach(c=>c.onclick=()=>{$("#q").value=c.textContent;ask()});
+}
+function ask(){
+  const q=$("#q").value.trim();if(!q)return;$("#q").value="";
+  const log=$("#log");
+  log.insertAdjacentHTML("beforeend",`<div class="msg u"></div>`);log.lastElementChild.textContent=q;
+  log.insertAdjacentHTML("beforeend",`<div class="msg dots"><span></span><span></span><span></span></div>`);
+  const t=log.lastElementChild;log.scrollTop=log.scrollHeight;
+  if(cur.real)return askReal(q,t);
+  setTimeout(()=>{
+    const main=/ana fikir|özet/i.test(q);
+    const hit=cur.qa.find(x=>x.k.test(q));
+    t.classList.remove("dots");
+    if(main){t.innerHTML=`<p>${cur.sum.s}</p>`}
+    else if(hit){t.innerHTML=`<p>${hit.a} ${cites(hit.c)}</p><div class="src">“${hit.s}” — s.${hit.c[0]}</div><div class="acts"><button data-a="note">Not al</button><button data-a="more">Daha detaylı anlat</button><button data-a="quiz">Bununla soru sor</button></div>`;
+      t.querySelector('[data-a=note]').onclick=()=>{addNote(hit.s,hit.c[0]);toast("Not eklendi")};
+      t.querySelector('[data-a=more]').onclick=()=>{$("#q").value=(lang==="en"?"Explain this in more detail: ":"Bunu daha detaylı anlat: ")+q;ask()};
+      t.querySelector('[data-a=quiz]').onclick=()=>{tab("quiz");toast("Test sekmesinden üretebilirsin")}}
+    else t.innerHTML=`<p>Bu soruya dokümanda dayanak bulamadım. Dokümandaki bir kavramla yeniden sorabilir misin?</p>`;
+    log.scrollTop=log.scrollHeight;
+  },650);
+}
+async function askReal(q,t){
+  try{
+    const r=await post("/api/ask",{docId:cur.id,question:q,scope:$("#scope").value,page:curPage});
+    t.classList.remove("dots");
+    const cs=[...new Set((r.citations||[]).map(c=>c.page))];
+    t.innerHTML=`<p>${esc(r.answer)} ${cites(cs)}</p>`+(r.citations?.[0]?`<div class="src">“${esc(r.citations[0].quote)}” — s.${r.citations[0].page}</div>`:"")+`<div class="acts"><button data-a="note">Not al</button></div>`;
+    t.querySelector("[data-a=note]").onclick=()=>{addNote(r.citations?.[0]?.quote||r.answer,r.citations?.[0]?.page||curPage);toast("Not eklendi")};
+  }catch(e){t.classList.remove("dots");t.innerHTML=`<p style="color:var(--error)">${esc(e.message)}</p>`}
+  $("#log").scrollTop=$("#log").scrollHeight;
+}
+$("#send").onclick=ask;
+$("#q").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();ask()}});
+
+/* ---- Özet ---- */
+let sl="m";
+$$("#sumLen button").forEach(b=>b.onclick=()=>{sl=b.dataset.l;$$("#sumLen button").forEach(x=>x.classList.toggle("on",x===b));renderSum()});
+async function renderSum(){
+  if(cur.real){
+    const box=$("#sumBody");
+    if(!cur.cache[sl]){
+      box.innerHTML=`<div class="empty">Özet hazırlanıyor…</div>`;const id=cur.id;
+      try{cur.cache[sl]=(await post("/api/summary",{docId:cur.id,len:sl})).items}
+      catch(e){box.innerHTML=`<div class="empty" style="color:var(--error)">${esc(e.message)}</div>`;return}
+      if(cur.id!==id)return;
+    }
+    const it=cur.cache[sl],lk=t=>t.replace(/\[(\d+)\]/g,(_,n)=>cites([+n]));
+    box.innerHTML=`<div class="card"><h3>Özet</h3><ul>${it.map(x=>`<li>${lk(x)}</li>`).join("")}</ul></div><button class="btn s sm" id="cpSum">Özeti kopyala</button>`;
+    $("#cpSum").onclick=()=>{navigator.clipboard?.writeText($("#sumBody .card").innerText);toast("Kopyalandı")};
+    return;
+  }
+  const s=cur.sum,lk=t=>t.replace(/\[(\d+)\]/g,(_,n)=>cites([+n]));
+  $("#sumBody").innerHTML=sl==="s"?`<div class="card"><h3>Kısa özet</h3><p>${s.s}</p></div>`
+   :sl==="m"?`<div class="card"><h3>Özet</h3><ul>${s.m.map(x=>`<li>${x}</li>`).join("")}</ul></div>`
+   :`<div class="card"><h3>Detaylı özet</h3><ul>${s.l.map(x=>`<li>${lk(x)}</li>`).join("")}</ul></div>`;
+  $("#sumBody").insertAdjacentHTML("beforeend",`<button class="btn s sm" id="cpSum">Özeti kopyala</button>`);
+  $("#cpSum").onclick=()=>{navigator.clipboard?.writeText($("#sumBody .card").innerText);toast("Kopyalandı")};
+}
+
+/* ---- Test ---- */
+let qc={n:3,d:"all"},run=null;
+function renderQuizSetup(){
+  run=null;
+  $("#quizArea").innerHTML=`<div class="card"><h3>Kaynaklı test üret</h3><p style="font-size:14px;color:var(--muted)">Sorular yalnızca bu dokümandan üretilir; her cevapta kaynak sayfa gösterilir.</p>
+  <span class="lab">Soru sayısı</span><div class="seg" id="sN">${[3,5].map(n=>`<button data-n="${n}" class="${qc.n===n?'on':''}">${n}</button>`).join("")}</div>
+  <span class="lab">Zorluk</span><div class="seg" id="sD">${[["all","Karışık"],["e","Kolay"],["m","Orta"],["h","Zor"]].map(([k,l])=>`<button data-d="${k}" class="${qc.d===k?'on':''}">${l}</button>`).join("")}</div>
+  <button class="btn p" id="gen" style="width:100%;margin-top:8px">Testi başlat</button></div>`;
+  $$("#sN button").forEach(b=>b.onclick=()=>{qc.n=+b.dataset.n;renderQuizSetup()});
+  $$("#sD button").forEach(b=>b.onclick=()=>{qc.d=b.dataset.d;renderQuizSetup()});
+  $("#gen").onclick=startQuiz;
+}
+const dl={e:["Kolay","e"],m:["Orta","m"],h:["Zor","h"]};
+async function startQuiz(){
+  if(cur.real){
+    const b=$("#gen");b.disabled=true;b.textContent="Sorular üretiliyor…";
+    try{const set=await post("/api/quiz",{docId:cur.id,n:qc.n,difficulty:qc.d});
+      run={set,i:0,score:0,wrong:[]};showQ()}
+    catch(e){toast("Hata: "+e.message);b.disabled=false;b.textContent="Testi başlat"}
+    return;
+  }
+  let pool=cur.quiz.filter(x=>qc.d==="all"||x.d===qc.d);
+  if(!pool.length){toast("Bu zorlukta soru yok");return}
+  run={set:pool.slice(0,qc.n),i:0,score:0,wrong:[]};showQ();
+}
+function showQ(){
+  const{set,i}=run,x=set[i];
+  $("#quizArea").innerHTML=`<div class="qhead"><span class="cap">Soru ${i+1} / ${set.length}</span><span class="pill ${dl[x.d][1]}">${dl[x.d][0]}</span></div><div class="qbar"><i style="width:${i/set.length*100}%"></i></div>
+  <div class="q"><h4>${x.q}</h4>${x.o.map((o,j)=>`<button class="opt" data-j="${j}">${o}</button>`).join("")}<div class="exp" hidden></div></div><div id="nx" style="margin-top:14px;text-align:right"></div>`;
+  $$(".opt").forEach(b=>b.onclick=()=>{
+    const j=+b.dataset.j;$$(".opt").forEach(o=>{o.disabled=true;if(+o.dataset.j===x.a)o.classList.add("ok")});
+    store.answered++;
+    if(j===x.a){run.score++;store.correct++}else{b.classList.add("no");run.wrong.push(x);const k=cur.name.split("–").pop().trim();store.wrong[k]=(store.wrong[k]||0)+1}
+    save();
+    const e=$(".exp");e.hidden=false;e.innerHTML=`${x.e} ${cites([x.p])}`;
+    $("#nx").innerHTML=`<button class="btn p" id="nb">${i+1<set.length?"Sonraki soru":"Sonucu gör"}</button>`;
+    $("#nb").onclick=()=>{run.i++;run.i<set.length?showQ():result()};
+  });
+}
+function result(){
+  const{set,score,wrong}=run;
+  $("#quizArea").innerHTML=`<div class="card"><div class="cap">Sonuç</div><div class="score" style="margin:8px 0">${score} / ${set.length}</div><p>${score===set.length?"Harika, hepsi doğru.":"Yanlış yaptığın konuların kaynak sayfalarına göz at."}</p></div>
+  ${wrong.length?`<h3 class="sec" style="font-size:18px">Tekrar et</h3>${wrong.map(x=>`<div class="note"><div class="q2">${x.q}</div><div style="font-size:14px"><b>Doğru:</b> ${x.o[x.a]} ${cites([x.p])}</div></div>`).join("")}`:""}
+  <div style="display:flex;gap:8px"><button class="btn p" id="again">Yeni test</button>${wrong.length?`<button class="btn s" id="retry">Yanlışları tekrar çöz</button>`:""}</div>`;
+  $("#again").onclick=renderQuizSetup;
+  if(wrong.length)$("#retry").onclick=()=>{run={set:wrong,i:0,score:0,wrong:[]};showQ()};
+}
+
+/* ---- Kartlar (aralıklı tekrar) ---- */
+let ci=0,cmode="study",rq=[],rsess={done:0,total:0};
+const today=()=>Math.floor(Date.now()/864e5);
+const ckey=(d,c)=>d.id+"|"+c[0];
+function dueList(only){
+  const t=today(),out=[];
+  for(const d of (only?[only]:docs))for(const c of d.cards||[]){const r=store.srs[ckey(d,c)];if(!r||r.due<=t)out.push({d,c,isNew:!r})}
+  return out;
+}
+function schedule(r,g){
+  const ease=r?r.ease:2.5,reps=r?r.reps:0,iv=r?r.interval:0;
+  if(g===0)return{interval:0,ease:Math.max(1.3,ease-.2),reps:0};
+  if(g===1)return{interval:Math.max(1,Math.round(iv*1.2)),ease:Math.max(1.3,ease-.15),reps:reps+1};
+  if(g===2)return{interval:reps===0?1:reps===1?3:Math.round(iv*ease),ease,reps:reps+1};
+  return{interval:reps===0?3:Math.round(Math.max(iv,1)*ease*1.3),ease:ease+.15,reps:reps+1};
+}
+const ivLabel=n=>n===0?"<10 dk":n+" gün";
+function startReview(){cmode="review";rq=dueList().sort(()=>Math.random()-.5);ci=0;rsess={total:rq.length,done:0};renderCards()}
+function rate(item,g){
+  const k=ckey(item.d,item.c),r=schedule(store.srs[k],g);
+  store.srs[k]={ease:r.ease,reps:r.reps,interval:r.interval,due:today()+r.interval};save();
+  if(cmode==="review"){rq.splice(ci,1);if(g===0)rq.push(item);else rsess.done++;if(ci>=rq.length)ci=0}
+  else ci=(ci+1)%(cur.cards.length||1);
+  renderCards();
+}
+function renderCards(){
+  const area=$("#cardsArea"),nDue=dueList().length;
+  const items=cmode==="review"?rq:(cur.cards||[]).map(c=>({d:cur,c}));
+  const head=`<div class="seg" id="cm"><button data-m="study" class="${cmode==="study"?"on":""}">Bu doküman</button><button data-m="review" class="${cmode==="review"?"on":""}">Günlük tekrar${nDue?` <span class="cnt">${nDue}</span>`:""}</button></div>`;
+  let body;
+  if(!items.length){
+    body=cmode==="review"
+      ?`<div class="empty">Bugün tekrar edilecek kart kalmadı. Yarın görüşürüz.<br><br><button class="btn s" id="toStudy">Çalışma moduna dön</button></div>`
+      :`<div class="empty">Henüz kart yok. Okuyucuda metin seçip “Kart yap” de.${cur.real?`<br><br><button class="btn p" id="genC">Yapay zeka ile kart üret</button>`:""}</div>`;
+  }else{
+    const it=items[ci]||items[0],r=store.srs[ckey(it.d,it.c)];
+    const meta=cmode==="review"?`${rsess.done} / ${rsess.total} tekrarlandı`:`Kart ${ci+1} / ${items.length}`;
+    const lbl=g=>ivLabel(schedule(r,g).interval);
+    body=`<div class="cap" style="margin-bottom:10px;display:flex;justify-content:space-between"><span>${meta}</span>${!r?`<span class="pill">Yeni</span>`:""}</div>
+    <div class="fc" id="fc"><div><div class="face f"><h4>${esc(it.c[0])}</h4><small>Çevirmek için tıkla</small></div><div class="face b">${esc(it.c[1])}</div></div></div>
+    <div class="rate" id="rate" hidden>${[["Bilemedim",0,"again"],["Zor",1,"hard"],["Bildim",2,"good"],["Kolay",3,"easy"]].map(([n,g,c])=>`<button class="rb ${c}" data-g="${g}"><b>${n}</b><span>${lbl(g)}</span></button>`).join("")}</div>
+    <div class="fcnav" id="fnav" style="margin-top:10px"><button class="btn s sm" id="cp">‹ Önceki</button><button class="btn s sm" id="cn">Sonraki ›</button><button class="btn s sm" id="cs">Karıştır</button></div>`;
+  }
+  area.innerHTML=head+body;
+  $$("#cm button").forEach(b=>b.onclick=()=>{if(b.dataset.m==="review")startReview();else{cmode="study";ci=0;renderCards()}});
+  const ts=$("#toStudy");if(ts)ts.onclick=()=>{cmode="study";ci=0;renderCards()};
+  const g=$("#genC");if(g)g.onclick=async()=>{g.disabled=true;g.textContent="Üretiliyor…";try{cur.cards=await post("/api/cards",{docId:cur.id});ci=0;renderCards()}catch(e){toast("Hata: "+e.message);g.disabled=false;g.textContent="Yapay zeka ile kart üret"}};
+  if(!items.length)return;
+  const it=items[ci]||items[0];
+  $("#fc").onclick=()=>{$("#fc").classList.toggle("flip");$("#rate").hidden=!$("#fc").classList.contains("flip");const fn=$("#fnav");if(fn)fn.hidden=!$("#rate").hidden};
+  $$("#rate .rb").forEach(b=>b.onclick=()=>rate(it,+b.dataset.g));
+  if(cmode==="review"){$("#fnav").remove()}
+  else{
+    const c=cur.cards;
+    $("#cp").onclick=()=>{ci=(ci-1+c.length)%c.length;renderCards()};
+    $("#cn").onclick=()=>{ci=(ci+1)%c.length;renderCards()};
+    $("#cs").onclick=()=>{c.sort(()=>Math.random()-.5);ci=0;renderCards()};
+  }
+}
+
+/* ---- Notlar ---- */
+function addNote(text,page){store.notes.push({id:Date.now(),doc:cur.id,text,page,mine:""});save();renderNotes()}
+function renderNotes(){
+  const ns=store.notes.filter(n=>n.doc===cur.id);
+  const nc=$("#nc");nc.hidden=!ns.length;nc.textContent=ns.length;
+  $("#notesArea").innerHTML=ns.length?ns.map(n=>`<div class="note" data-id="${n.id}"><div class="q2">${esc(n.text)} ${cites([n.page])}</div><textarea placeholder="Kendi notunu ekle…">${esc(n.mine)}</textarea><div class="ft"><span class="pill">s.${n.page}</span><button class="btn s sm" data-del>Sil</button></div></div>`).join("")
+   :`<div class="empty">Henüz not yok. Okuyucuda metin seç ve “Not al”a bas, ya da bir cevaptan not ekle.</div>`;
+  $$("#notesArea .note").forEach(el=>{
+    const n=store.notes.find(x=>x.id==el.dataset.id);
+    el.querySelector("textarea").oninput=e=>{n.mine=e.target.value;save()};
+    el.querySelector("[data-del]").onclick=()=>{store.notes=store.notes.filter(x=>x!==n);save();renderNotes()};
+  });
+}
+
+/* ---- Genel arama ---- */
+$("#gs")?.addEventListener("keydown",e=>{
+  if(e.key!=="Enter")return;const q=e.target.value.trim().toLowerCase();if(!q)return;
+  const d=docs.find(d=>d.pages.some(p=>(p.t+p.p.join(" ")).toLowerCase().includes(q)));
+  if(d){cur=d;go("study");$("#find").value=q;$("#find").dispatchEvent(new Event("input"))}else toast("Sonuç bulunamadı");
+});
+
+/* ---- Yükleme ---- */
+const api={on:false,ai:false};
+const norm=d=>({...d,real:true,done:0,sum:null,qa:[],quiz:[],cards:[],cache:{},pages:d.pages.map(p=>({t:p.t,p:p.p.map(esc)}))});
+async function addFiles(fl){
+  const pdfs=[...fl].filter(f=>/\.(pdf|docx|pptx)$/i.test(f.name));if(!pdfs.length){toast("Desteklenmeyen dosya: PDF, Word veya PowerPoint yükle");return}
+  if(!api.on){toast("Sunucu kapalı: npm start ile başlat");return}
+  const fd=new FormData();fd.append("course",cur.course);pdfs.forEach(f=>fd.append("files",f));
+  toast("Yükleniyor ve metin çıkarılıyor…");
+  try{
+    const r=await fetch("/api/upload",{method:"POST",body:fd});
+    const j=await r.json();if(!r.ok)throw new Error(j.error);
+    j.forEach(d=>docs.push(norm(d)));cur=docs[docs.length-1];curPage=1;
+    toast(j.length+" dosya eklendi");renderStudy();
+  }catch(e){toast("Hata: "+e.message)}
+}
+const post=async(u,b)=>{const r=await fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...b,lang})});const j=await r.json();if(!r.ok)throw new Error(j.error);return j};
+$("#file").onchange=e=>addFiles(e.target.files);
+const drop=$("#drop");
+["dragover","dragenter"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("over")}));
+["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("over")}));
+drop.addEventListener("drop",e=>addFiles(e.dataTransfer.files));
+
+
+/* =============== DİL (TR / EN) =============== */
+let lang=localStorage.getItem("lang")||((navigator.language||"").toLowerCase().startsWith("tr")?"tr":"en");
+const EN={
+"Panel":"Dashboard","Çalışma alanı":"Workspace","Giriş yap":"Sign in","Misafir":"Guest","Verilerin bu tarayıcıda tutulur":"Your data stays in this browser","Çıkış yap":"Sign out",
+"Tekrar hoş geldin":"Welcome back","Çalışma alanına girmek için bir yol seç.":"Choose how you'd like to get in.","Misafir olarak devam et":"Continue as guest","ya da":"or",
+"Google ile devam et":"Continue with Google","Yakında":"Soon","Misafir olarak girersen notların ve ilerlemen yalnızca bu tarayıcıda saklanır.":"If you continue as guest, your notes and progress stay in this browser only.",
+"← Tanıtım sayfasına dön":"← Back to home","YENİ":"NEW","Her cevapta kaynak sayfa gösterilir":"Every answer shows its source page",
+"Notların artık seninle":"Your notes now","konuşur.":"talk back.",
+"PDF'lerini ve ders notlarını yükle. Sor, özet çıkar, kaynak göstererek test çöz. Sınava hazırlanmanın en düzenli yolu.":"Upload your PDFs and lecture notes. Ask questions, get summaries, take quizzes with sources. The most organized way to prepare for exams.",
+"Ücretsiz başla":"Get started free","Misafir olarak dene":"Try as guest",
+"Mitokondri":"Mitochondria","Mitokondri hücrenin enerji santralidir.":"Mitochondria are the powerhouse of the cell.","Oksidatif fosforilasyon":"Oxidative phosphorylation",
+"iç zarda gerçekleşir ve çoğu ATP burada üretilir.":"takes place in the inner membrane, where most ATP is produced.",
+"Kendi DNA'sına sahiptir; bu, endosimbiyoz teorisinin temel kanıtlarından biridir.":"It has its own DNA, which is key evidence for endosymbiotic theory.",
+"ATP nerede üretilir?":"Where is ATP produced?","ATP'nin büyük kısmı mitokondrinin iç zarında, oksidatif fosforilasyonla üretilir.":"Most ATP is produced in the inner mitochondrial membrane through oxidative phosphorylation.",
+"Bununla 3 soru sor":"Quiz me with 3 questions","Hazır. İlk soru: Endosimbiyoz teorisini destekleyen özellik hangisidir?":"Ready. First question: Which feature supports endosymbiotic theory?",
+"PDF → Test":"PDF → Quiz","tek tıkla":"in one click","Kaynaklı":"Sourced","her cevap":"every answer","3 seviye":"3 levels","özet uzunluğu":"summary lengths","5 araç":"5 tools","tek çalışma alanı":"one workspace",
+"Kullanım alanları":"Use cases","Ders çalışmanın her anı için.":"For every moment of studying.","Materyalini yükle, ne yapmak istediğini seç.":"Upload your material, pick what you want to do.",
+"Tüm PDF'i öğret":"Teach the whole PDF","Ders notunu sayfa sayfa özetletip kavramlarını çıkart.":"Summarize your notes page by page and pull out the key concepts.",
+"Soru sor":"Ask a question","Takıldığın yeri sor; cevabın kaynak alıntısıyla gelir.":"Ask about what you're stuck on; answers come with source quotes.",
+"Sınava hazırlan":"Prepare for exams","Zorluk seviyeli testler çöz, yanlışlarını tekrar et.":"Take quizzes by difficulty and redo the ones you missed.",
+"Kart çıkar":"Make cards","Önemli kavramlardan otomatik flashcard seti oluştur.":"Generate a flashcard set from key concepts automatically.",
+"Nasıl çalışır":"How it works","Üç adımda hazırsın.":"Ready in three steps.","Kurulum yok, karmaşık ayar yok.":"No setup, no complicated settings.",
+"Yükle":"Upload","PDF'ini sürükle bırak. Metin sayfa sayfa çıkarılır.":"Drag and drop your PDF. Text is extracted page by page.",
+"Çalış":"Study","Sor, özetlet, kart ve test üret. Her çıktı kaynak sayfaya bağlıdır.":"Ask, summarize, generate cards and quizzes. Every output links to its source page.",
+"Pekiştir":"Reinforce","Zayıf konuların panelde görünür, tekrar listen hazır olur.":"Your weak topics show up on the dashboard and your review list is ready.",
+"Özellikler":"Features","Uydurma yok. Sadece senin notların.":"No made-up answers. Just your notes.","Cevaplar yalnızca yüklediğin materyale dayanır.":"Answers are based only on the material you upload.",
+"Kaynak göstererek cevap":"Answers with sources","Her cevabın yanında sayfa etiketi ve doğrudan alıntı bulunur. Etikete tıkla, doküman o sayfaya gider.":"Every answer comes with a page tag and a direct quote. Click the tag and the document jumps to that page.",
+"Difüzyon enerji harcamadan gerçekleşir.":"Diffusion takes place without spending energy.",
+"Ayarlanabilir testler":"Adjustable quizzes","Soru sayısı ve zorluk seç. Yanlışlarını tek tuşla yeniden çöz.":"Choose question count and difficulty. Redo your mistakes in one click.",
+"Seçip not al":"Select and take notes","Okurken metni seç; tek tıkla sor, not al ya da karta çevir.":"Select text while reading; ask, take a note or turn it into a card in one click.",
+"SSS":"FAQ","Sık sorulanlar":"Frequently asked questions","Cevaplar nereden geliyor?":"Where do the answers come from?",
+"Yalnızca yüklediğin PDF'lerden. Dokümanda olmayan bir şey sorarsan bunu açıkça söyler.":"Only from the PDFs you upload. If you ask about something that isn't in the document, it says so.",
+"Taranmış PDF'lerde çalışır mı?":"Does it work with scanned PDFs?","Şu an metin içeren PDF'ler destekleniyor. Görsel taramalar için OCR henüz yok.":"Currently PDFs with text are supported. OCR for image scans isn't available yet.",
+"Verilerim nerede tutuluyor?":"Where is my data stored?","Notların ve ilerlemen yerel olarak tutulur. Yapay zeka istekleri yalnızca ilgili metni gönderir.":"Your notes and progress are stored locally. AI requests only send the relevant text.",
+"Bir sonraki sınavına daha hazır gir.":"Walk into your next exam better prepared.","İlk PDF'ini yükle, birkaç dakikada çalışmaya başla.":"Upload your first PDF and start studying in minutes.",
+"Hemen başla":"Start now","Akıllı çalışma alanı":"Smart study workspace",
+"Bugün çalışmaya devam etmek için her şey hazır.":"Everything is ready for you to keep studying today.","Kaldığın yerden devam et":"Pick up where you left off","Devam et":"Continue",
+"Derslerim":"My courses","Son materyaller":"Recent materials","Tekrar etmen gereken konular":"Topics to review","PDF yükle veya buraya sürükle":"Upload a PDF or drag it here",
+"Sor":"Ask","Özet":"Summary","Test":"Quiz","Kartlar":"Cards","Notlar":"Notes","Kapsam:":"Scope:","Bu doküman":"This document","Tüm ders":"Whole course","Görünen sayfa":"Visible page",
+"Kısa":"Short","Orta":"Medium","Detaylı":"Detailed","Not al":"Take note","Kart yap":"Make card",
+"Bu doküman hakkında bir soru sor…":"Ask a question about this document…","Dokümanda ara…":"Search in document…","Dokümanda ara":"Search in document","E-posta":"Email","Şifre":"Password","Gönder":"Send","Hesap":"Account",
+"Menü ( [ )":"Menu ( [ )","Menüyü aç/kapat":"Toggle menu","Sonraki sayfa":"Next page","Önceki sayfa":"Previous page","Sürükleyerek boyutlandır":"Drag to resize","Tema":"Theme","Tema değiştir":"Toggle theme","Uzaklaştır":"Zoom out","Yakınlaştır":"Zoom in",
+"Çalışma serisi":"Study streak","Yüklü materyal":"Materials","Çözülen soru":"Questions solved","Doğruluk oranı":"Accuracy",
+"Henüz yanlış yaptığın soru yok. Bir test çözdüğünde zayıf konuların burada görünür.":"No wrong answers yet. Take a quiz and your weak topics will show up here.",
+"Özet için bir uzunluk seç.":"Pick a length for the summary.","Not eklendi":"Note added","Kart eklendi":"Card added","Daha detaylı anlat":"Explain in more detail","Bununla soru sor":"Quiz me on this",
+"Test sekmesinden üretebilirsin":"You can generate one from the Quiz tab",
+"Bu soruya dokümanda dayanak bulamadım. Dokümandaki bir kavramla yeniden sorabilir misin?":"I couldn't find support for this question in the document. Could you rephrase it using a concept from the document?",
+"Özet hazırlanıyor…":"Preparing summary…","Özeti kopyala":"Copy summary","Kopyalandı":"Copied","Kısa özet":"Short summary","Detaylı özet":"Detailed summary",
+"Kaynaklı test üret":"Generate a sourced quiz","Sorular yalnızca bu dokümandan üretilir; her cevapta kaynak sayfa gösterilir.":"Questions are generated only from this document; every answer shows its source page.",
+"Soru sayısı":"Number of questions","Zorluk":"Difficulty","Karışık":"Mixed","Kolay":"Easy","Zor":"Hard","Testi başlat":"Start quiz","Sorular üretiliyor…":"Generating questions…",
+"Sonraki soru":"Next question","Sonucu gör":"See results","Sonuç":"Result","Harika, hepsi doğru.":"Great, all correct.","Yanlış yaptığın konuların kaynak sayfalarına göz at.":"Review the source pages for the topics you missed.",
+"Tekrar et":"Review","Doğru:":"Correct:","Yeni test":"New quiz","Yanlışları tekrar çöz":"Retry missed questions","Çevirmek için tıkla":"Click to flip",
+"PDF, Word veya PowerPoint yükle":"Upload PDF, Word or PowerPoint","veya buraya sürükle":"or drag it here",
+"Desteklenmeyen dosya: PDF, Word veya PowerPoint yükle":"Unsupported file: upload a PDF, Word or PowerPoint file",
+"Aralıklı tekrar: bildiklerin seyrekleşir, bilemediklerin sık gelir.":"Spaced repetition: what you know appears less often, what you miss comes back sooner.",
+"Tekrara başla":"Start review","Günlük tekrar":"Daily review","Bilemedim":"Again","Bildim":"Good","Yeni":"New","<10 dk":"<10 min",
+"Bugün tekrar edilecek kart kalmadı. Yarın görüşürüz.":"No cards left to review today. See you tomorrow.","Çalışma moduna dön":"Back to study mode","Önceki":"Previous","Sonraki":"Next","‹ Önceki":"‹ Previous","Sonraki ›":"Next ›","Karıştır":"Shuffle",
+"Henüz kart yok. Okuyucuda metin seçip “Kart yap” de.":"No cards yet. Select text in the reader and choose “Make card”.","Yapay zeka ile kart üret":"Generate cards with AI","Üretiliyor…":"Generating…",
+"Henüz not yok. Okuyucuda metin seç ve “Not al”a bas, ya da bir cevaptan not ekle.":"No notes yet. Select text in the reader and press “Take note”, or add a note from an answer.",
+"Kendi notunu ekle…":"Add your own note…","Sil":"Delete","Sonuç bulunamadı":"No results found","Sunucu kapalı: npm start ile başlat":"Server is off: start it with npm start",
+"Yükleniyor ve metin çıkarılıyor…":"Uploading and extracting text…","Sunucu bağlı, AI kapalı: .env içine ANTHROPIC_API_KEY ekle":"Server connected, AI is off: add ANTHROPIC_API_KEY to .env",
+"Bu dokümanın ana fikri ne?":"What is the main idea of this document?","Merhaba,":"Hi,",
+"dokümanını okudum. Yanıtlarımda kaynak sayfayı ve ilgili alıntıyı göstereceğim.":"has been read. I'll show the source page and the relevant quote in my answers.",
+"Hücre zarı nedir?":"What is the cell membrane?","Aktif taşıma nasıl çalışır?":"How does active transport work?","Mitokondri ne yapar?":"What do mitochondria do?",
+"Talep yasası nedir?":"What is the law of demand?","Piyasa dengesi nasıl oluşur?":"How does market equilibrium form?","Quicksort nasıl çalışır?":"How does quicksort work?","Big-O nedir?":"What is Big-O?",
+"Hücre Biyolojisi":"Cell Biology","Mikroekonomi":"Microeconomics","Algoritmalar":"Algorithms",
+"Hafta 3 – Hücre Zarı ve Organeller":"Week 3 – Cell Membrane and Organelles","Arz ve Talep – Ders Notları":"Supply and Demand – Lecture Notes","Sıralama Algoritmaları":"Sorting Algorithms",
+"Hücre Zarı ve Organeller":"Cell Membrane and Organelles"
+};
+const T=x=>EN[x]||x;
+const RULES=[
+ [/^(\d+) kart tekrar zamanı$/,(m,n)=>n+(n==1?" card":" cards")+" due for review"],[/^(\d+) \/ (\d+) tekrarlandı$/,"$1 / $2 reviewed"],[/^(\d+) dosya eklendi$/,(m,n)=>n+(n==1?" file":" files")+" added"],
+ [/^(\d+) sayfa$/,(m,n)=>n+(n==1?" page":" pages")],[/^(\d+) gün$/,(m,n)=>n+(n==1?" day":" days")],[/^(\d+) soru$/,(m,n)=>n+(n==1?" question":" questions")],
+ [/^(.+) · (\d+) materyal · %(\d+) tamamlandı$/,(m,a,b,c)=>`${T(a)} · ${b} ${b==1?"material":"materials"} · ${c}% complete`],
+ [/^(.+) · (\d+)\/(\d+) sayfa okundu$/,(m,a,b,c)=>`${T(a)} · ${b}/${c} pages read`],
+ [/^(.+) · (\d+) sayfa$/,(m,a,b)=>`${T(a)} · ${b} pages`],
+ [/^(Günaydın|İyi günler|İyi akşamlar), Misafir$/,(m,g)=>({"Günaydın":"Good morning","İyi günler":"Good afternoon","İyi akşamlar":"Good evening"}[g])+", Guest"],
+ [/^Soru (\d+) \/ (\d+)$/,"Question $1 / $2"],[/^Kart (\d+) \/ (\d+)$/,"Card $1 / $2"],
+ [/^s\.\s?(\d+)$/,"p.$1"],[/^([“][\s\S]*[”]) — s\.(\d+)$/,"$1 — p.$2"],
+ [/^(\d+) PDF eklendi$/,"$1 PDF(s) added"],[/^Hata: ([\s\S]*)$/,"Error: $1"],[/^Sayfa (\d+)$/,"Page $1"]
+];
+function trans(str){
+  const t=str.trim();if(!t)return str;
+  let out=EN[t];
+  if(out===undefined)for(const[r,f]of RULES){if(r.test(t)){out=t.replace(r,f);break}}
+  if(out===undefined)return str;
+  return str.replace(t,()=>out);
+}
+const _o=new WeakMap();
+function xText(n){
+  let o=_o.get(n);
+  if(!o||(n.nodeValue!==o.cur&&n.nodeValue!==o.src)){o={src:n.nodeValue,cur:n.nodeValue};_o.set(n,o)}
+  const want=lang==="en"?trans(o.src):o.src;
+  if(n.nodeValue!==want)n.nodeValue=want;
+  o.cur=want;
+}
+const ATTRS=["placeholder","title","aria-label"];
+function xAttrs(el){
+  for(const a of ATTRS){
+    if(!el.hasAttribute||!el.hasAttribute(a))continue;
+    const k="data-o-"+a;if(!el.hasAttribute(k))el.setAttribute(k,el.getAttribute(a));
+    const src=el.getAttribute(k),want=lang==="en"?trans(src):src;
+    if(el.getAttribute(a)!==want)el.setAttribute(a,want);
+  }
+}
+function walk(root){
+  if(root.nodeType===3){if(!root.parentElement?.closest(".page,script,style,textarea"))xText(root);return}
+  if(root.nodeType!==1||root.closest(".page,script,style"))return;
+  xAttrs(root);
+  const tw=document.createTreeWalker(root,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeType===1&&n.matches(".page,script,style")?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  let n;while((n=tw.nextNode())){n.nodeType===3?(n.parentElement.closest("textarea")||xText(n)):xAttrs(n)}
+}
+new MutationObserver(ms=>ms.forEach(m=>{
+  if(m.type==="characterData"){walk(m.target);return}
+  m.addedNodes.forEach(walk);
+})).observe(document.body,{childList:true,subtree:true,characterData:true});
+function setLang(l){
+  lang=l;localStorage.setItem("lang",l);document.documentElement.lang=l;
+  $$("#lmenu button").forEach(b=>b.classList.toggle("on",b.dataset.l===l));
+  walk(document.body);
+}
+$$("#lmenu button").forEach(b=>b.onclick=()=>{setLang(b.dataset.l);$("#lmenu").hidden=true});
+$("#langbtn").onclick=e=>{e.stopPropagation();$("#umenu").hidden=true;$("#lmenu").hidden=!$("#lmenu").hidden};
+
+setLang(lang);
+(async()=>{
+  try{
+    const st=await (await fetch("/api/status")).json();api.on=true;api.ai=st.ai;
+    (await (await fetch("/api/docs")).json()).forEach(d=>docs.push(norm(d)));
+    if(!st.ai)toast("Sunucu bağlı, AI kapalı: .env içine ANTHROPIC_API_KEY ekle");
+  }catch{ /* sunucu yok: demo modu */ }
+  go(isGuest()?"home":"landing");
+})();
+</script>
+</body>
+</html>
