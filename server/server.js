@@ -25,7 +25,6 @@ const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 25 
 const pub = (d) => ({ id: d.id, course: d.course, name: d.name, type: d.type, pages: d.pages, real: true });
 const find = (id) => docs.find((d) => d.id === id);
 
-/* ---- Claude yardımcıları ---- */
 const MAX_CHARS = 150_000;
 function context(ds, onlyPage) {
   let out = "";
@@ -68,11 +67,10 @@ const wrap = (fn) => (req, res) => fn(req, res).catch((e) => {
   res.status(e.status && e.status < 600 ? e.status : 500).json({ error: e.message });
 });
 
-/* ---- API ---- */
 app.get("/api/status", (_, res) => res.json({ ai: hasKey, model: MODEL, docs: docs.length }));
 app.get("/api/docs", (_, res) => res.json(docs.map(pub)));
 
-/* ---- Dosya türüne göre metin çıkarma: her biri [{t, p:[paragraflar]}] döndürür ---- */
+/* her dosya türü aynı yapıyı döndürür: [{t, p:[paragraflar]}] */
 const splitParas = (t) => t.split(/\n{2,}|\n(?=[A-ZÇĞİÖŞÜ0-9])/).map((s) => s.replace(/\s+/g, " ").trim()).filter(Boolean);
 const NOTEXT = "(Bu sayfada metin bulunamadı — taranmış görsel olabilir.)";
 
@@ -115,7 +113,7 @@ async function extractPptx(buf) {
 async function extractDocx(buf) {
   const { value } = await mammoth.extractRawText({ buffer: buf });
   const paras = value.split(/\n+/).map((s) => s.trim()).filter(Boolean);
-  // Word'de sayfa kavramı yok: ~1800 karakterlik bölümlere ayır
+  // Word'de sayfa yok, o yüzden ~1800 karakterlik parçalara bölüyoruz
   const out = [];
   let cur = [], len = 0;
   for (const p of paras) {
